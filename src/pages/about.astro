@@ -1,21 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { cases } from '../data/projects';
+import { personSchema } from '../lib/site';
+
+const schema = { '@type': 'ProfilePage', mainEntity: personSchema(Astro.site!) };
 
 const ways = [
   {
-    shape: 'square',
     title: '先把需求写成能验收的条目',
-    text: '每条需求有编号和验收标准，开工前先过一遍资料缺口和前后矛盾。代码里每处实现都要能反查到是哪条需求要的，反查不到就不写。',
+    text: '写清谁在什么情况下操作、系统应该返回什么、失败时谁来处理。对接旧系统时，我会把接口的数据来源、字段含义和验收环境一起确认。',
   },
   {
-    shape: 'circle',
-    title: '代码交给 AI 编码代理，我管取舍',
-    text: '需求拆成任务包分给编码代理并行做，我负责定边界、拍板和验收。一个人能同时推进几条线，靠的是这套分工，不是加班。',
+    title: '编码代理执行，我负责取舍和审核',
+    text: '按验收条件拆出可独立实现的任务。代理完成代码和测试后，我检查变更范围和实际页面，遇到涉及业务口径或数据边界的问题，回到需求方确认。',
   },
   {
-    shape: 'triangle',
-    title: '交付以能跑为准',
-    text: '用真实数据库、真实浏览器验证，不拿文档和 mock 当结论。交付时离线上线包、部署脚本、操作演示视频一起给。',
+    title: '按真实流程验收和交接',
+    text: '用真实数据库和浏览器验证关键流程。涉及内网时，准备离线部署包和回滚方式。交付时通过部署说明和操作演示，让接手的人能独立安装、使用和排查。',
   },
 ];
 
@@ -27,148 +28,82 @@ const stack = [
 ];
 ---
 
-<Layout title="关于 · 任孟锴" description="任孟锴，石家庄的一人公司：怎么做事、常用的技术和现在在做的项目。">
-  <section class="wrap grid gap-10 pb-12 pt-10 md:grid-cols-[1.3fr_1fr] md:items-center md:gap-16 md:pt-16">
-    <div>
-      <h1 class="h1">你好，我是任孟锴</h1>
-      <div class="lead mt-6 max-w-[32em] space-y-4">
-        <p>在石家庄，全职经营自己的一人公司——纬蚂科技（上海）有限公司（OPC，One Person Company）。</p>
-        <p>
-          现在手上是三件事：做河北源头工厂名录<a href="https://hebeigongchang.cn" target="_blank" rel="noopener noreferrer" class="ink-link font-bold text-ink">河北工厂网</a>，做校服直售的小程序商城校服SHOP，和 HIS 厂商一起做医院周边的营养、输血、审方、随访系统，以及把它们收拢起来的底座 MedAtlas。
-        </p>
-        <p>博客写的是这些项目里攒下的做法和踩过的坑。</p>
-      </div>
-      <div class="mt-8 flex flex-wrap gap-3">
-        <a href="/projects" class="pill">看在做的项目<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a href="/contact" class="pill pill-ghost">联系我</a>
+<Layout title="任孟锴｜独立开发者与纬蚂科技创办人" description="任孟锴在石家庄独立经营纬蚂科技，参与河北工厂网、MedAtlas 和 AutoForge 的开发。从需求拆解、AI 编码到软件验收与交接。" schema={schema}>
+  <section class="wrap profile">
+    <div class="profile-copy">
+      <h1 id="renmengkai">任孟锴</h1>
+      <p class="role">纬蚂科技创办人 <span>／</span> 石家庄</p>
+      <p class="bio">我在石家庄经营纬蚂科技（上海）有限公司，一家专注软件研发与交付的一人公司（OPC）。我做过帮采购商找厂家的产业名录，也和 HIS 厂商一起开发医院专科软件。为了管理多个 AI 编码代理，我开发并开源了 AutoForge。</p>
+      <p class="mt-3 text-ink-2">我也以 renmk 署名写开发手记。</p>
+      <div class="profile-actions">
+        <a class="pill" href="/contact">合作洽谈 <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="/blog">阅读开发手记 →</a>
       </div>
     </div>
 
-    <div class="portrait mx-auto w-full max-w-[360px]">
-      <span class="p-square" aria-hidden="true"></span>
-      <span class="p-dot" aria-hidden="true"></span>
-      <img src="/images/founder.jpg" alt="任孟锴的照片" width="540" height="676" loading="eager" />
-    </div>
+    <section class="portfolio" aria-labelledby="portfolio-heading">
+      <div class="portfolio-heading">
+        <h2 id="portfolio-heading">精选案例</h2>
+        <a class="text-link" href="/projects">全部项目 →</a>
+      </div>
+      <ul>
+        {cases.map((project) => (
+          <li>
+            <a href={`/projects/${project.id}`}>
+              <h3>{project.name}</h3>
+              <span class="project-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </section>
 
-  <section class="band">
-    <div class="wrap py-14 md:py-20">
-      <h2 class="h2">怎么做事</h2>
-      <ol class="mt-8 grid gap-10 md:grid-cols-3 md:gap-12">
-        {
-          ways.map((w) => (
-            <li>
-              <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" class="way-shape">
-                {w.shape === 'square' && <rect x="2" y="2" width="24" height="24" rx="3" fill="var(--line-uniform)" />}
-                {w.shape === 'circle' && <circle cx="14" cy="14" r="12" fill="var(--line-factory)" />}
-                {w.shape === 'triangle' && <path d="M14 2 L27 26 L1 26 Z" fill="var(--line-medatlas)" />}
-              </svg>
-              <h3 class="h3 mt-4">{w.title}</h3>
-              <p class="mt-3 text-ink-2">{w.text}</p>
-            </li>
-          ))
-        }
+  <section class="band" id="delivery">
+    <div class="wrap details">
+      <h2 class="h2">交付方式</h2>
+      <ol>
+        {ways.map((w) => <li class="detail-row"><h3>{w.title}</h3><p>{w.text}</p></li>)}
       </ol>
     </div>
   </section>
 
-  <section class="wrap py-14 md:py-20">
-    <h2 class="h2">常用的东西</h2>
-    <dl class="mt-6 border-t-2 border-ink">
-      {
-        stack.map((s) => (
-          <div class="stack-row">
-            <dt class="font-bold">{s.k}</dt>
-            <dd class="text-ink-2">{s.v}</dd>
-          </div>
-        ))
-      }
-    </dl>
+  <section class="wrap details">
+    <h2 class="h2">技术栈</h2>
+    <dl>{stack.map((s) => <div class="stack-row"><dt>{s.k}</dt><dd>{s.v}</dd></div>)}</dl>
   </section>
 </Layout>
 
 <style>
-  .portrait {
-    position: relative;
-    padding: 0 24px 24px 0;
-  }
-
-  .portrait img {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 540 / 676;
-    object-fit: cover;
-    object-position: 50% 30%;
-    border-radius: 180px 180px 10px 10px;
-    filter: saturate(0.92) contrast(1.04);
-  }
-
-  .p-square {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 72%;
-    height: 62%;
-    border-radius: 10px;
-    background: var(--line-factory);
-    box-shadow: 6px 8px 0 var(--shadow-ink);
-  }
-
-  .p-dot {
-    position: absolute;
-    left: -18px;
-    top: 30%;
-    z-index: 1;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: var(--line-nutrition);
-    box-shadow: 4px 6px 0 var(--shadow-ink);
-  }
-
-  :global(html.js) .p-square {
-    animation: slide-in 560ms var(--ease-pop) 120ms both;
-  }
-
-  :global(html.js) .p-dot {
-    animation: pop-in 520ms var(--ease-pop) 320ms both;
-  }
-
-  @keyframes slide-in {
-    from {
-      transform: translate(-24px, -24px);
-    }
-    to {
-      transform: none;
-    }
-  }
-
-  @keyframes pop-in {
-    from {
-      transform: scale(0);
-    }
-    to {
-      transform: scale(1);
-    }
-  }
-
-  .band {
-    background: var(--paper-2);
-  }
-
-  .stack-row {
-    display: grid;
-    grid-template-columns: 72px 1fr;
-    gap: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  @media (min-width: 768px) {
-    .stack-row {
-      grid-template-columns: 140px 1fr;
-    }
+  .profile, .details { display:grid; gap:36px; padding-block:clamp(40px,5vw,72px); }
+  .profile { align-items:center; }
+  h1 { font-size:clamp(56px,6vw,80px); font-weight:700; line-height:1.08; letter-spacing:-.055em; }
+  .role { margin-top:14px; font-size:20px; font-weight:500; }
+  .role span { margin-inline:4px; color:var(--ink-3); }
+  .bio { max-width:30em; margin-top:22px; font-size:18px; color:var(--ink-2); }
+  .profile-actions,.portfolio-heading { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; }
+  .profile-actions { margin-top:24px; }
+  .portfolio { padding:clamp(22px,2.6vw,36px); border-radius:24px; background:var(--paper-2); border:1px solid var(--rule); }
+  .portfolio-heading { justify-content:space-between; padding-bottom:10px; }
+  .portfolio-heading h2 { font-size:18px; font-weight:700; }
+  .portfolio li + li { border-top:1px solid var(--rule); }
+  .portfolio li a { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-block:12px; }
+  .portfolio li:last-child a { padding-bottom:0; }
+  .portfolio li a:hover h3 { text-decoration:underline; text-underline-offset:4px; }
+  .portfolio h3 { font-size:20px; font-weight:700; }
+  .project-arrow { font-size:20px; }
+  .band { background:var(--paper-2); border-block:1px solid var(--rule); }
+  .detail-row + .detail-row,.stack-row + .stack-row { border-top:1px solid var(--rule); }
+  .detail-row,.stack-row { padding-block:16px; }
+  .detail-row:first-child,.stack-row:first-child { padding-top:0; }
+  .detail-row:last-child,.stack-row:last-child { padding-bottom:0; }
+  .detail-row h3 { font-size:20px; font-weight:700; }
+  .detail-row p,.stack-row dd { color:var(--ink-2); }
+  .detail-row p { margin-top:6px; max-width:42em; }
+  .stack-row { display:grid; grid-template-columns:72px 1fr; gap:16px; }
+  .stack-row dt { font-weight:700; }
+  @media(min-width:800px) {
+    .profile { grid-template-columns:1.05fr 1fr; gap:clamp(48px,7vw,100px); }
+    .details { grid-template-columns:1fr 2fr; gap:64px; }
   }
 </style>

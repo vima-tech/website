@@ -2,25 +2,33 @@
 import Layout from '../../layouts/Layout.astro';
 import MarkdownContent from '../../components/MarkdownContent.astro';
 import PortableText from '../../components/PortableText.astro';
+import ProjectCase from '../../components/ProjectCase.astro';
+import { cases } from '../../data/projects';
 import { fetchSanity, projectBySlugQuery } from '../../lib/sanity';
 
 export const prerender = false;
 
 const { slug } = Astro.params;
-const project = await fetchSanity<any>(projectBySlugQuery, { slug });
+const featured = cases.find((entry) => entry.id === slug);
+const project = featured ? null : await fetchSanity<any>(projectBySlugQuery, { slug });
+if (!featured && !project) Astro.response.status = 404;
 
-if (!project) {
-  return Astro.redirect('/404');
-}
-
-const tech: string[] = Array.isArray(project.technologies) ? project.technologies : [];
-const description = (project.description ?? '').replace(/\p{Extended_Pictographic}️?/gu, '').trim();
+const tech: string[] = Array.isArray(project?.technologies) ? project.technologies : [];
+const description = (project?.description ?? '').replace(/\p{Extended_Pictographic}️?/gu, '').trim();
 ---
 
+{featured ? <ProjectCase project={featured} /> : !project ? (
+  <Layout title="项目不存在 · 任孟锴" noindex>
+    <section class="wrap py-16">
+      <h1 class="h1">项目不存在</h1>
+      <a href="/projects" class="pill mt-6">返回项目列表</a>
+    </section>
+  </Layout>
+) : (
 <Layout title={`${project.title} · 任孟锴`} description={description} image={project.thumbnail}>
   <article class="wrap pb-16 pt-8 md:pb-24 md:pt-12">
     <div class="mx-auto max-w-[760px]">
-      <a href="/projects" class="meta font-bold hover:text-ink">← 工作</a>
+      <a href="/projects" class="meta font-bold hover:text-ink">← 项目</a>
       <h1 class="h1 mt-6">{project.title}</h1>
       {description && <p class="lead mt-4">{description}</p>}
       {tech.length > 0 && <p class="meta mt-4 font-bold">{tech.join(' · ')}</p>}
@@ -78,3 +86,4 @@ const description = (project.description ?? '').replace(/\p{Extended_Pictographi
     }
   </article>
 </Layout>
+)}

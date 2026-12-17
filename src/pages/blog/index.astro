@@ -7,7 +7,7 @@ import { fetchSanity } from '../../lib/sanity';
 export const prerender = false;
 
 const query = `{
-  "posts": *[_type == "post"] | order(publishedAt desc) {
+  "posts": *[_type == "post" && defined(slug.current) && slug.current != ""] | order(publishedAt desc) {
     _id, title, slug, excerpt, publishedAt,
     categories[]->{title, "slug": slug.current}
   },
@@ -39,9 +39,9 @@ for (const p of shown) {
 }
 ---
 
-<Layout title="博客 · 任孟锴" description="需求怎么拆、AI 编码代理怎么管、系统怎么上线：做项目时写下来的笔记和操作手册。">
+<Layout title="开发手记｜AI 编码与软件交付 · 任孟锴" description="任孟锴的开发记录与操作手册，涵盖 AI 编码代理协作、需求拆解、Docker 环境安装与软件部署。" noindex={Boolean(selected)}>
   <section class="wrap pb-8 pt-10 md:pb-10 md:pt-16">
-    <h1 class="h1">博客</h1>
+    <h1 class="h1">开发手记</h1>
     <p class="lead mt-4 max-w-[34em]">
       做项目时写下来的东西：需求怎么拆、AI 编码代理怎么管、环境怎么搭、系统怎么上线。
     </p>

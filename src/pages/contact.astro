@@ -13,12 +13,12 @@ const ways = [
 ];
 ---
 
-<Layout title="联系 · 任孟锴" description="写信、打电话或留言给任孟锴，聊项目或文章里的做法。">
+<Layout title="联系我 · 任孟锴" description="联系独立开发者、纬蚂科技创办人任孟锴，洽谈软件开发项目或交流技术问题。">
   <section class="wrap grid gap-12 pb-16 pt-10 md:grid-cols-[1fr_1.2fr] md:gap-16 md:pb-24 md:pt-16">
     <div>
-      <h1 class="h1">联系</h1>
+      <h1 class="h1">联系我</h1>
       <p class="lead mt-4 max-w-[26em]">
-        想做类似的系统、对文章里的做法有疑问，都可以找我。邮件最快，一般当天回。
+        有软件项目想一起做，或想聊聊开发手记里的内容，欢迎给我发邮件或留言。聊项目时，可以先说说谁会用这套软件、想解决什么问题。
       </p>
 
       <ul class="mt-10 border-t-2 border-ink">
@@ -60,7 +60,7 @@ const ways = [
         </div>
       </div>
       <div>
-        <label for="subject" class="label">想聊什么</label>
+        <label for="subject" class="label">联系事由</label>
         <select id="subject" name="subject" class="field">
           <option value="">请选择</option>
           <option value="project">项目合作</option>
@@ -75,7 +75,7 @@ const ways = [
           <label for="message" class="label">内容</label>
           <span id="char-count" class="meta num">0/2000</span>
         </div>
-        <textarea id="message" name="message" rows="7" class="field resize-y" placeholder="大概说说要做什么、时间要求，或者想问的问题"
+        <textarea id="message" name="message" rows="7" class="field resize-y" placeholder="请简述合作方向、项目需求或希望交流的问题"
         ></textarea>
         <p id="message-error" class="err hidden" role="alert"></p>
       </div>
@@ -118,10 +118,10 @@ const ways = [
     flex-direction: column;
     gap: 20px;
     padding: 24px;
-    border-radius: 10px;
+    border-radius: 16px;
     background: var(--surface);
     border: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
-    box-shadow: 8px 8px 0 var(--paper-2);
+
   }
 
   @media (min-width: 768px) {
@@ -141,7 +141,7 @@ const ways = [
     margin-top: 6px;
     font-size: var(--fs-xs);
     font-weight: 600;
-    color: var(--line-transfusion);
+    color: #9a3029;
   }
 
   .status {
@@ -154,7 +154,7 @@ const ways = [
   }
 
   .status[data-ok='false'] {
-    color: var(--line-transfusion);
+    color: #9a3029;
   }
 
   #submit-btn:disabled {
@@ -203,7 +203,7 @@ const ways = [
     const errors: Record<Key, string> = {
       name: !name ? '请填写称呼' : name.length < 2 ? '称呼至少 2 个字' : '',
       email: !email ? '请填写邮箱' : !emailRegex.test(email) ? '邮箱格式不对' : '',
-      subject: fields.subject.value ? '' : '请选择想聊什么',
+      subject: fields.subject.value ? '' : '请选择联系事由',
       message: !message
         ? '请填写内容'
         : message.length < 10
@@ -227,7 +227,7 @@ const ways = [
   fields.message.addEventListener('input', () => {
     const n = fields.message.value.length;
     charCount.textContent = `${n}/2000`;
-    charCount.style.color = n > 2000 ? 'var(--line-transfusion)' : '';
+    charCount.style.color = n > 2000 ? '#9a3029' : '';
   });
 
   (Object.keys(fields) as Key[]).forEach((k) => {

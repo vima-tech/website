@@ -17,7 +17,7 @@ export const tools: Tool[] = [
     kind: '开源',
     since: '2026-05',
     text: '人在闸门上签字放行的自主软件产线：一个人管一支 AI 工厂，判断力只花在关键决策上。',
-    link: 'https://github.com/vima-tech/AutoForge',
+    link: 'https://auto-forge.dev/',
   },
   {
     id: 'innate',

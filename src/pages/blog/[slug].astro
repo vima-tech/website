@@ -4,6 +4,7 @@ import MarkdownContent from '../../components/MarkdownContent.astro';
 import PortableText from '../../components/PortableText.astro';
 import CatShape from '../../components/CatShape.astro';
 import { fetchSanity, postBySlugQuery } from '../../lib/sanity';
+import { personSchema } from '../../lib/site';
 
 export const prerender = false;
 
@@ -27,15 +28,31 @@ if (post) {
 }
 
 const cats = (post?.categories ?? []).filter(Boolean);
+const authorName = post?.author?.name?.trim();
+const isSiteAuthor = authorName === 'renmk' || authorName === '任孟锴';
+const headline = post?.title.trim();
+const schema = post ? {
+  '@type': 'BlogPosting',
+  headline,
+  description: post.excerpt || undefined,
+  image: post.coverImage || undefined,
+  datePublished: post.publishedAt || undefined,
+  author: isSiteAuthor ? personSchema(Astro.site!) : authorName ? { '@type': 'Person', name: authorName } : undefined,
+  mainEntityOfPage: new URL(`/blog/${encodeURIComponent(slug!)}`, Astro.site).href,
+  inLanguage: 'zh-CN',
+} : undefined;
 const date = post?.publishedAt
   ? new Date(post.publishedAt).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' })
   : '';
 ---
 
 <Layout
-  title={post ? `${post.title.trim()} · 任孟锴` : '文章不存在 · 任孟锴'}
+  title={post ? `${headline} · 任孟锴` : '文章不存在 · 任孟锴'}
   description={post?.excerpt}
   image={post?.coverImage}
+  type="article"
+  schema={schema}
+  noindex={!post}
 >
   {
     !post ? (
@@ -62,10 +79,10 @@ const date = post?.publishedAt
                 ))}
               </div>
             )}
-            <h1 class="post-h1 mt-4">{post.title.trim()}</h1>
+            <h1 class="post-h1 mt-4">{headline}</h1>
             <p class="meta mt-4 num">
-              <time datetime={post.publishedAt}>{date}</time>
-              {post.author?.name && <span> · {post.author.name}</span>}
+              {date && <time datetime={post.publishedAt}>{date}</time>}
+              {authorName && <span>{date && ' · '}{isSiteAuthor ? <a class="ink-link" href="/about">任孟锴</a> : authorName}</span>}
             </p>
             {post.excerpt && <p class="summary">{post.excerpt}</p>}
           </header>
@@ -83,6 +100,10 @@ const date = post?.publishedAt
               </div>
             )}
           </div>
+
+          {slug === 'ai-agent-thinking-1' && (
+            <p class="mt-8"><a class="ink-link" href="/projects/autoforge">查看 AutoForge 的需求审核与编码代理协作案例 →</a></p>
+          )}
 
           {(newer || older) && (
             <nav aria-label="相邻文章" class="near">
