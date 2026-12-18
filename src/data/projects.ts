@@ -244,7 +244,7 @@ function catalog(t: ReturnType<typeof translator>) {
         },
         {
           name: t("未成年人保护综合管理平台", "Child protection services"),
-          status: '已实现',
+          status: '已上线',
           summary: t("工作人员通过小程序记录帮扶进展，管理人员在电脑端按职责查看档案、跟进服务和汇总工作情况。", "Caseworkers log support visits in a mini program. Managers use a desktop portal to review records, follow up on services and summarize work within their area of responsibility."),
         },
       ],
@@ -260,7 +260,7 @@ function catalog(t: ReturnType<typeof translator>) {
         },
         {
           name: t("usesoon 海外站", "usesoon · International website"),
-          status: '已实现',
+          status: '已上线',
           summary: t("向海外采购商介绍咖啡、茶包和食用油等领域的滤纸产品与应用。", "Introduces overseas buyers to filter papers for coffee, tea bags and cooking oil."),
         },
         {
