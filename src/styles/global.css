@@ -417,17 +417,21 @@
 
 /* ---------- 文章正文 ---------- */
 .article {
-  font-size: clamp(17px, 1.6vw, 18px);
-  line-height: 1.9;
+  font-size: 16px;
+  line-height: 1.8;
   color: var(--prose);
   overflow-wrap: anywhere;
 }
 
-.article > * + * { margin-top: 1.15em; }
+.article > * + * { margin-top: 1em; }
+
+@media (min-width: 1024px) {
+  .article { font-size: 17px; }
+}
 .article p { text-wrap: pretty; }
 
 .article :is(h1, h2, h3, h4, h5, h6) {
-  margin-top: 1.75em;
+  margin-top: 1.6em;
   font-weight: 700;
   line-height: 1.45;
   color: var(--ink);
@@ -436,12 +440,12 @@
 }
 
 .article > :first-child { margin-top: 0; }
-.article :is(h1, h2, h3, h4, h5, h6) + * { margin-top: .75em; }
-.article h1 { font-size: clamp(25px, 3vw, 30px); }
+.article :is(h1, h2, h3, h4, h5, h6) + * { margin-top: .6em; }
+.article h1 { font-size: clamp(22px, 2.4vw, 26px); }
 
 .article h2 {
-  font-size: clamp(22px, 2.5vw, 26px);
-  padding-left: 16px;
+  font-size: clamp(20px, 2vw, 22px);
+  padding-left: 14px;
   position: relative;
 }
 
@@ -456,7 +460,7 @@
   background: var(--accent);
 }
 
-.article h3 { font-size: clamp(20px, 2vw, 22px); }
+.article h3 { font-size: clamp(18px, 1.6vw, 19px); }
 .article h4 { font-size: 1.06em; }
 .article strong { color: var(--ink); font-weight: 700; }
 
@@ -494,7 +498,7 @@
 .article li + li,
 .article li > * + *,
 .article li > :is(ul, ol) {
-  margin-top: .45em;
+  margin-top: .3em;
 }
 
 .article li { padding-left: .2em; }
