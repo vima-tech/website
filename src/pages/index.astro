@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import PostRow from '../components/PostRow.astro';
 import { fetchSanity } from '../lib/sanity';
 import { projectsFor } from '../data/projects';
-import { siteName } from '../lib/site';
+import { personSchema, siteName } from '../lib/site';
 
 const { t, en } = Astro.locals;
 const { cases } = projectsFor(en);
@@ -17,15 +17,25 @@ try {
 } catch {
   loadFailed = true;
 }
+const person = personSchema(Astro.site!);
 const schema = {
-  '@type': 'WebSite',
-  name: t(siteName, 'Mengkai Ren'),
-  url: Astro.site?.href,
-  inLanguage: t('zh-CN', 'en'),
+  '@graph': [
+    { '@type': 'WebSite', name: t(siteName, 'Mengkai Ren'), url: Astro.site?.href, inLanguage: t('zh-CN', 'en') },
+    person,
+    {
+      '@type': 'Organization',
+      name: '纬蚂科技（上海）有限公司',
+      alternateName: 'Vima Tech',
+      url: Astro.site?.href,
+      founder: { '@id': person['@id'] },
+      sameAs: ['https://github.com/vima-tech'],
+    },
+  ],
 };
 ---
 
 <Layout title={t("任孟锴 · 独立开发者与软件案例", "Mengkai Ren · Independent software developer")} schema={schema}>
+  <link slot="head" rel="preload" as="image" href="/images/portfolio.webp" fetchpriority="high" />
   <div class="wrap">
     <section class="intro">
       <div>

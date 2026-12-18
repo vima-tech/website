@@ -1,6 +1,7 @@
 ---
 import { categoryLabel } from '../../lib/i18n';
 import Layout from '../../layouts/Layout.astro';
+import ContactCta from '../../components/ContactCta.astro';
 import MarkdownContent from '../../components/MarkdownContent.astro';
 import PortableText from '../../components/PortableText.astro';
 import CatShape from '../../components/CatShape.astro';
@@ -135,6 +136,11 @@ const date = post?.publishedAt
 
           {slug === 'ai-agent-thinking-1' && (
             <p class="mt-8"><a class="ink-link" href="/projects/autoforge">{t("查看 AutoForge 的需求审核与编码代理协作案例 →", "How I review requirements and work with coding agents in AutoForge →")}</a></p>
+          )}
+
+          {isSiteAuthor && (
+            <ContactCta title={t('想在团队里落地类似做法？', 'Want to try this with your team?')}
+              text={t('我是任孟锴，在石家庄经营纬蚂科技，用 AI 编码代理给企业做软件和提效工具。说说你们的场景，我们一起看看从哪一步开始。', 'I’m Mengkai Ren. I run Vima Tech and build software and internal tools with AI coding agents. Tell me about your workflow and we can find a place to start.')} />
           )}
 
           {(newer || older) && (

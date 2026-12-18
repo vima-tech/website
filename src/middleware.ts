@@ -3,6 +3,11 @@ import { translator } from './lib/i18n';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
+
+  // 裸域统一跳到 www，与 canonical、sitemap 保持同一个网址
+  if (context.url.hostname === 'mengkai.ren') {
+    return context.redirect(`https://www.mengkai.ren${pathname}${context.url.search}`, 301);
+  }
   
   // 对于所有 /cms 开头的路径
   if (pathname.startsWith('/cms')) {
@@ -38,5 +43,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (response.headers.get('content-type')?.startsWith('text/html')) {
     response.headers.append('Vary', 'Cookie');
   }
+  // 基础安全响应头；CSP 未加，页面里有内联脚本，需单独评估
+  response.headers.set('X-Content-Type-Options', 'nosniff');
+  response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  response.headers.set('X-Frame-Options', 'SAMEORIGIN');
+  response.headers.set('Strict-Transport-Security', 'max-age=31536000');
   return response;
 });

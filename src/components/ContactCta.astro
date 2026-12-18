@@ -1,0 +1,38 @@
+---
+// 案例页、文章页读完后的下一步：联系本人。
+interface Props {
+  title: string;
+  text: string;
+}
+const { t } = Astro.locals;
+const { title, text } = Astro.props;
+---
+<aside class="contact-cta" aria-label={t('联系任孟锴', 'Contact Mengkai Ren')}>
+  <img src="/favicon.svg" width="44" height="44" alt="" />
+  <div>
+    <p class="cta-title">{title}</p>
+    <p class="cta-text">{text}</p>
+  </div>
+  <a class="pill" href="/contact">{t('聊聊', 'Get in touch')} <span class="arrow" aria-hidden="true">→</span></a>
+</aside>
+
+<style>
+  .contact-cta {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    align-items: center;
+    gap: 16px 20px;
+    margin-top: 48px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--paper-2);
+  }
+  .cta-title { color: var(--ink); font-size: 18px; font-weight: 700; line-height: 1.5; }
+  .cta-text { margin-top: 4px; color: var(--ink-2); font-size: 15px; line-height: 1.75; }
+  .contact-cta .pill { grid-column: 1 / -1; justify-self: start; text-decoration: none; }
+  @media (min-width: 640px) {
+    .contact-cta { grid-template-columns: 44px 1fr auto; }
+    .contact-cta .pill { grid-column: auto; }
+  }
+</style>

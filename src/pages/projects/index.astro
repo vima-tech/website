@@ -21,6 +21,7 @@ const total = projectGroups.reduce((sum, group) => sum + size(group), 0);
     <header>
       <h1 class="h1">{t("项目与案例", "Projects")}</h1>
       <p>{projectGroups.length} {t('个方向', 'areas')} · {total} {t('个项目', 'projects')}</p>
+      <p class="legend">{t('已上线：客户正在使用 · 已实现：功能已完成，尚未交付使用 · 开发中：正在写 · 研究与原型：调研或验证想法，还没投入使用', 'Live: in use by clients · Implemented: built, not yet in use · In development · Research & prototypes: exploring ideas, not in use')}</p>
     </header>
 
     <div class="directory" id="more">
@@ -77,6 +78,7 @@ const total = projectGroups.reduce((sum, group) => sum + size(group), 0);
   }
   header { flex-wrap: wrap; align-items: baseline; margin-bottom: clamp(28px, 4vw, 52px); }
   header p { font-size: 15px; color: var(--ink-3); }
+  header .legend { flex-basis: 100%; font-size: 13px; line-height: 1.7; }
   .directory { display: grid; gap: 40px; align-items: start; }
   nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   nav a {
