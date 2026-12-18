@@ -35,6 +35,7 @@ export const postBySlugQuery = `*[_type == "post" && slug.current == $slug][0] {
   excerpt,
   body,
   publishedAt,
+  _updatedAt,
   "coverImage": coverImage.asset->url + "?auto=format&w=1200&q=85",
   "author": author->{name, bio, "avatar": avatar.asset->url + "?auto=format&w=100&q=80"},
   categories[]->{title, slug}

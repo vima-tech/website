@@ -347,6 +347,16 @@
   text-decoration-color: var(--line-factory);
 }
 
+/* 正文里的下载按钮：Markdown 中写 <p class="download"><a class="pill" href="/downloads/x.zip" download>下载 x</a></p> */
+.article .download {
+  margin: 28px 0;
+}
+
+.article a.pill {
+  text-decoration: none;
+  color: var(--paper);
+}
+
 .article ul,
 .article ol {
   padding-left: 1.4em;

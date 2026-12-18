@@ -81,3 +81,14 @@ This is a hybrid static site using **Astro** for the frontend and **Sanity CMS**
 ### CMS Deployment Workflow
 
 The CMS is built as a static SPA and deployed to `public/cms/` so it's accessible at the same domain after deployment. The `build-cms` script handles this automatically.
+
+## 发文章（本地 Markdown → Sanity → 线上，2026-12-18 起）
+
+博客页按请求实时读 Sanity，**发文章不用重新部署**；只有新增下载文件或改代码才要 `./deploy.sh`。
+
+1. 写 `content/posts/<slug>.md`：头信息 `title`、`slug`、`category`（分类名称）、`excerpt`（也是 SEO 描述，120 字内说清读者能得到什么）、`publishedAt`；正文 Markdown，可写 HTML。改旧文章先 `node scripts/post.mjs pull <slug>`。
+2. 需要附件：skill 用 `scripts/pack-skill.sh <skill 目录或已归档名称>`——源文件归档进 `skills/<名称>/`（知识积累，随 git 留档），再打成 `public/downloads/<名称>.skill`（自带敏感信息扫描），其他文件直接放 `public/downloads/`；正文写 `<p class="download"><a class="pill" href="/downloads/x.skill" download>下载 x.skill</a></p>`，然后 `./deploy.sh`。
+3. `node scripts/post.mjs publish content/posts/<slug>.md`（先 `--dry-run` 看一眼）。按 slug 新建或只更新写到的字段，发完轮询线上页面直到看到标题。
+4. 凭据：`SANITY_TOKEN` 或 `npx -y @sanity/cli login` 登录一次后的本机令牌，不入库。
+
+SEO/GEO 已自动处理，写文章时不用管：文章页 BlogPosting + BreadcrumbList 结构化数据、`article:*` 元信息、`/blog/<slug>.md` 纯 Markdown 版、`/llms.txt` 站点导读、站点地图带 lastmod。写作上只需注意：标题含读者会搜的词，摘要写清结论，正文用小标题分段、关键数字写明，末尾可加“常见问题”。

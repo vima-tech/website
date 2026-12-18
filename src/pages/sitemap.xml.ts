@@ -3,10 +3,10 @@ import { cases } from '../data/projects';
 import { fetchSanity } from '../lib/sanity';
 
 export const GET: APIRoute = async ({ site }) => {
-  let slugs: string[];
+  let posts: { slug: string; mod?: string }[];
   try {
-    slugs = await fetchSanity<string[]>(
-      `*[_type == "post" && defined(slug.current) && slug.current != ""] | order(slug.current asc).slug.current`,
+    posts = await fetchSanity<{ slug: string; mod?: string }[]>(
+      `*[_type == "post" && defined(slug.current) && slug.current != ""] | order(slug.current asc){"slug": slug.current, "mod": _updatedAt}`,
     );
   } catch {
     return new Response('Sitemap temporarily unavailable', {
@@ -15,12 +15,16 @@ export const GET: APIRoute = async ({ site }) => {
     });
   }
 
+  const lastmod = new Map(posts.map((p) => [`/blog/${encodeURIComponent(p.slug)}`, p.mod?.slice(0, 10)]));
   const paths = [
     '/', '/about', '/projects', '/blog', '/contact',
     ...cases.map(({ id }) => `/projects/${id}`),
-    ...slugs.map((slug) => `/blog/${encodeURIComponent(slug)}`),
+    ...lastmod.keys(),
   ];
-  const urls = [...new Set(paths)].map((path) => `  <url><loc>${new URL(path, site).href}</loc></url>`);
+  const urls = [...new Set(paths)].map((path) => {
+    const mod = lastmod.get(path);
+    return `  <url><loc>${new URL(path, site).href}</loc>${mod ? `<lastmod>${mod}</lastmod>` : ''}</url>`;
+  });
   const sitemap = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

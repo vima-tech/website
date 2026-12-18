@@ -31,15 +31,37 @@ const cats = (post?.categories ?? []).filter(Boolean);
 const authorName = post?.author?.name?.trim();
 const isSiteAuthor = authorName === 'renmk' || authorName === '任孟锴';
 const headline = post?.title.trim();
+const pageUrl = new URL(`/blog/${encodeURIComponent(slug!)}`, Astro.site).href;
+const markdownUrl = `${pageUrl}.md`;
+const site = Astro.site!;
 const schema = post ? {
-  '@type': 'BlogPosting',
-  headline,
-  description: post.excerpt || undefined,
-  image: post.coverImage || undefined,
-  datePublished: post.publishedAt || undefined,
-  author: isSiteAuthor ? personSchema(Astro.site!) : authorName ? { '@type': 'Person', name: authorName } : undefined,
-  mainEntityOfPage: new URL(`/blog/${encodeURIComponent(slug!)}`, Astro.site).href,
-  inLanguage: 'zh-CN',
+  '@graph': [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${pageUrl}#article`,
+      headline,
+      description: post.excerpt || undefined,
+      image: new URL(post.coverImage || '/og-image.png', site).href,
+      datePublished: post.publishedAt || undefined,
+      dateModified: post._updatedAt || post.publishedAt || undefined,
+      author: isSiteAuthor ? personSchema(site) : authorName ? { '@type': 'Person', name: authorName } : undefined,
+      publisher: isSiteAuthor ? { '@id': personSchema(site)['@id'] } : undefined,
+      articleSection: cats[0]?.title,
+      keywords: cats.map((c: any) => c.title).join(',') || undefined,
+      wordCount: typeof post.body === 'string' ? post.body.replace(/\s+/g, '').length : undefined,
+      url: pageUrl,
+      mainEntityOfPage: pageUrl,
+      inLanguage: 'zh-CN',
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首页', item: new URL('/', site).href },
+        { '@type': 'ListItem', position: 2, name: '博客', item: new URL('/blog', site).href },
+        { '@type': 'ListItem', position: 3, name: headline, item: pageUrl },
+      ],
+    },
+  ],
 } : undefined;
 const date = post?.publishedAt
   ? new Date(post.publishedAt).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' })
@@ -54,6 +76,15 @@ const date = post?.publishedAt
   schema={schema}
   noindex={!post}
 >
+  {post && (
+    <Fragment slot="head">
+      {post.publishedAt && <meta property="article:published_time" content={post.publishedAt} />}
+      {post._updatedAt && <meta property="article:modified_time" content={post._updatedAt} />}
+      {cats[0]?.title && <meta property="article:section" content={cats[0].title} />}
+      {isSiteAuthor && <meta property="article:author" content={new URL('/about', site).href} />}
+      {typeof post.body === 'string' && <link rel="alternate" type="text/markdown" title="Markdown 版" href={markdownUrl} />}
+    </Fragment>
+  )}
   {
     !post ? (
       <section class="wrap py-24">
