@@ -298,15 +298,14 @@ const schema = {
   .actions span, .text-link span { font-size: 18px; }
   .desktop { position: relative; width: min(82%, 360px); justify-self: center; }
   @media (prefers-reduced-motion: no-preference) {
-    /* 交替遮住和露出原画里的终端下划线，让光标持续闪烁。 */
+    /* 用光标上方的屏幕纹理遮住下划线，插画未加载时遮罩也保持透明。 */
     .desktop::after {
       content: '';
       position: absolute;
-      left: 44.6%;
-      top: 42.2%;
-      width: 5.4%;
-      height: 4%;
-      background: #161616;
+      inset: 0;
+      background: inherit;
+      background-position: left -10%;
+      clip-path: inset(42.2% 50% 53.8% 44.6%);
       opacity: 0;
       animation: cursor-blink 860ms ease-in-out 480ms infinite;
     }
