@@ -1,4 +1,5 @@
 ---
+import { categoryLabel } from '../../lib/i18n';
 import Layout from '../../layouts/Layout.astro';
 import MarkdownContent from '../../components/MarkdownContent.astro';
 import PortableText from '../../components/PortableText.astro';
@@ -6,6 +7,7 @@ import CatShape from '../../components/CatShape.astro';
 import { fetchSanity, postBySlugQuery } from '../../lib/sanity';
 import { personSchema } from '../../lib/site';
 
+const { t, en } = Astro.locals;
 export const prerender = false;
 
 const { slug } = Astro.params;
@@ -31,6 +33,8 @@ const cats = (post?.categories ?? []).filter(Boolean);
 const authorName = post?.author?.name?.trim();
 const isSiteAuthor = authorName === 'renmk' || authorName === '任孟锴';
 const headline = post?.title.trim();
+// Sanity 图片网址自带原图尺寸，提前为封面留出空间。
+const coverSize = post?.coverImage?.match(/-(\d+)x(\d+)\./);
 const pageUrl = new URL(`/blog/${encodeURIComponent(slug!)}`, Astro.site).href;
 const markdownUrl = `${pageUrl}.md`;
 const site = Astro.site!;
@@ -64,12 +68,12 @@ const schema = post ? {
   ],
 } : undefined;
 const date = post?.publishedAt
-  ? new Date(post.publishedAt).toLocaleDateString('zh-CN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' })
+  ? new Date(post.publishedAt).toLocaleDateString(t('zh-CN', 'en-US'), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Shanghai' })
   : '';
 ---
 
 <Layout
-  title={post ? `${headline} · 任孟锴` : '文章不存在 · 任孟锴'}
+  title={post ? `${headline} · ${t('任孟锴', 'Mengkai Ren')}` : t("文章不存在 · 任孟锴", "Post not found · Mengkai Ren")}
   description={post?.excerpt}
   image={post?.coverImage}
   type="article"
@@ -82,74 +86,71 @@ const date = post?.publishedAt
       {post._updatedAt && <meta property="article:modified_time" content={post._updatedAt} />}
       {cats[0]?.title && <meta property="article:section" content={cats[0].title} />}
       {isSiteAuthor && <meta property="article:author" content={new URL('/about', site).href} />}
-      {typeof post.body === 'string' && <link rel="alternate" type="text/markdown" title="Markdown 版" href={markdownUrl} />}
+      {typeof post.body === 'string' && <link rel="alternate" type="text/markdown" title={t("Markdown 版", "Markdown version")} href={markdownUrl} />}
     </Fragment>
   )}
   {
     !post ? (
       <section class="wrap py-24">
-        <h1 class="h1">这篇文章不存在</h1>
+        <h1 class="h1">{t("这篇文章不存在", "Post not found")}</h1>
         <p class="lead mt-4">
-          链接里的 <code class="rounded bg-paper-2 px-2 py-0.5">{slug}</code> 没有对应的文章，可能已经改名或删除。
+          {t('链接里的', 'The post at')} <code class="rounded bg-paper-2 px-2 py-0.5">{slug}</code> {t('没有对应的文章，可能已经改名或删除。', 'may have moved or been deleted.')}
         </p>
-        <a href="/blog" class="pill mt-8">回到文章列表</a>
+        <a href="/blog" class="pill mt-8">{t("回到文章列表", "Back to notes")}</a>
       </section>
     ) : (
       <div class="progress" aria-hidden="true"><span data-progress /></div>
       <article class="wrap pb-16 pt-8 md:pb-24 md:pt-12">
-        <div class="mx-auto max-w-[760px]">
-          <a href="/blog" class="back meta">← 博客</a>
-          <header class="mt-6">
-            {cats.length > 0 && (
-              <div class="flex flex-wrap gap-4">
-                {cats.map((c: any) => (
-                  <a href={`/blog?category=${c.slug?.current ?? c.slug}`} class="cat">
-                    <CatShape title={c.title} />
-                    {c.title}
-                  </a>
-                ))}
-              </div>
-            )}
-            <h1 class="post-h1 mt-4">{headline}</h1>
-            <p class="meta mt-4 num">
+        <div class="post-layout">
+          <header class="post-header">
+            <div class="post-links">
+              <a href="/blog">{t("← 开发手记", "← Dev notes")}</a>
+              {cats.map((c: any) => (
+                <a href={`/blog?category=${c.slug?.current ?? c.slug}`} class="cat">
+                  <CatShape title={c.title} />
+                  {categoryLabel(c.title, en)}
+                </a>
+              ))}
+              {en && <span>In Chinese</span>}
+            </div>
+            <h1 class="post-h1 mt-4" lang="zh-CN">{headline}</h1>
+            <p class="byline num">
               {date && <time datetime={post.publishedAt}>{date}</time>}
-              {authorName && <span>{date && ' · '}{isSiteAuthor ? <a class="ink-link" href="/about">任孟锴</a> : authorName}</span>}
+              {authorName && <span>{date && ' · '}{isSiteAuthor ? <a class="ink-link" href="/about">{t("任孟锴", "Mengkai Ren")}</a> : authorName}</span>}
             </p>
-            {post.excerpt && <p class="summary">{post.excerpt}</p>}
+            {post.excerpt && <p class="summary" lang="zh-CN">{post.excerpt}</p>}
           </header>
 
           {post.coverImage && (
-            <img src={post.coverImage} alt="" class="mt-10 aspect-video w-full rounded-[10px] object-cover" loading="eager" />
+            <img src={post.coverImage} alt="" class="cover" width={coverSize?.[1]} height={coverSize?.[2]} loading="eager" />
           )}
 
-          <div class="mt-10">
-            {typeof post.body === 'string' ? (
-              <MarkdownContent content={post.body} />
-            ) : (
-              <div class="article">
-                <PortableText blocks={post.body} />
-              </div>
-            )}
-          </div>
+          {typeof post.body === 'string' ? (
+            <MarkdownContent content={post.body} withOutline />
+          ) : (
+            <div class="article" lang="zh-CN">
+              <PortableText blocks={post.body} />
+            </div>
+          )}
 
           {slug === 'ai-agent-thinking-1' && (
-            <p class="mt-8"><a class="ink-link" href="/projects/autoforge">查看 AutoForge 的需求审核与编码代理协作案例 →</a></p>
+            <p class="mt-8"><a class="ink-link" href="/projects/autoforge">{t("查看 AutoForge 的需求审核与编码代理协作案例 →", "How I review requirements and work with coding agents in AutoForge →")}</a></p>
           )}
 
           {(newer || older) && (
-            <nav aria-label="相邻文章" class="near">
+            <nav aria-label={t("相邻文章", "Other posts")} class="near">
               {older ? (
                 <a href={`/blog/${older.slug}`} class="near-link">
-                  <span class="meta">← 更早一篇</span>
-                  <span class="near-title">{older.title.trim()}</span>
+                  <span class="meta">{t("← 更早一篇", "← Older post")}</span>
+                  <span class="near-title" lang="zh-CN">{older.title.trim()}</span>
                 </a>
               ) : (
                 <span />
               )}
               {newer && (
                 <a href={`/blog/${newer.slug}`} class="near-link md:text-right">
-                  <span class="meta">更新一篇 →</span>
-                  <span class="near-title">{newer.title.trim()}</span>
+                  <span class="meta">{t("更新一篇 →", "Newer post →")}</span>
+                  <span class="near-title" lang="zh-CN">{newer.title.trim()}</span>
                 </a>
               )}
             </nav>
@@ -164,72 +165,132 @@ const date = post?.publishedAt
   /* 阅读进度：贴在顶栏下方的一条线 */
   .progress {
     position: sticky;
-    top: 64px;
+    top: 63px;
     z-index: 40;
-    height: 3px;
-    margin-bottom: -3px;
-    background: transparent;
+    height: 2px;
+    margin-bottom: -2px;
   }
 
-  @media (min-width: 768px) {
-    .progress {
-      top: 80px;
-    }
+  @media (min-width: 761px) {
+    .progress { top: 73px; }
   }
 
   .progress span {
     display: block;
     height: 100%;
-    width: 100%;
-    background: var(--line-factory);
+    background: var(--ink);
     transform: scaleX(var(--p, 0));
     transform-origin: left;
   }
 
-  .back {
-    font-weight: 700;
+  .post-layout { max-width: 740px; margin-inline: auto; }
+  .post-header {
+    padding-bottom: clamp(24px, 3vw, 36px);
+    border-bottom: 1px solid var(--rule);
   }
-
-  .back:hover {
-    color: var(--ink);
-  }
-
-  .cat {
-    display: inline-flex;
+  .post-links, .cat {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: var(--fs-sm);
-    font-weight: 700;
+    gap: 8px;
+  }
+  .post-links {
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--ink-2);
   }
-
-  .cat:hover {
-    color: var(--ink);
-  }
-
+  .post-links a:hover { color: var(--focus); }
+  .cat :global(svg) { color: var(--focus); }
   .post-h1 {
-    font-size: 30px;
-    font-weight: 850;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
+    font-size: clamp(28px, 4.4vw, 42px);
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -.025em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
   }
-
-  @media (min-width: 768px) {
-    .post-h1 {
-      font-size: 44px;
-      line-height: 1.22;
-    }
-  }
-
+  .byline { margin-top: 16px; font-size: 14px; color: var(--ink-3); }
   .summary {
-    margin-top: 24px;
-    padding: 18px 22px;
-    border-radius: 10px;
-    background: var(--paper-2);
-    font-size: var(--fs-base);
+    margin-top: 22px;
+    text-wrap: pretty;
+    font-size: clamp(16px, 1.6vw, 18px);
     line-height: 1.8;
     color: var(--ink-2);
+  }
+  .cover {
+    width: 100%;
+    max-height: 460px;
+    object-fit: contain;
+    border-radius: 16px;
+    margin-top: 28px;
+  }
+  .post-layout > :global(.article) { margin-top: clamp(28px, 3vw, 40px); }
+  .post-layout > :global(.post-outline) {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--ink-3);
+  }
+  .post-layout :global(.post-outline summary) {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .post-layout :global(.post-outline summary::-webkit-details-marker) { display: none; }
+  .post-layout :global(.post-outline summary)::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-right: 1.5px solid var(--ink-2);
+    border-bottom: 1.5px solid var(--ink-2);
+    transform: rotate(45deg);
+    transition: transform 200ms ease-out;
+  }
+  .post-layout :global(.post-outline[open] summary)::after { transform: rotate(225deg); }
+  .post-layout :global(.post-outline nav) {
+    margin-top: 12px;
+    border-left: 1px solid var(--rule);
+  }
+  .post-layout :global(.post-outline a) {
+    display: block;
+    margin-left: -1px;
+    padding: 8px 0 8px 16px;
+    line-height: 1.6;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+    border-left: 3px solid transparent;
+    transition: border-color 180ms, color 180ms;
+  }
+  .post-layout :global(.post-outline a:hover) { color: var(--focus); }
+  .post-layout :global(.post-outline [aria-current]) {
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+  }
+  @media (min-width: 1024px) {
+    .post-layout:has(> .post-outline) {
+      display: grid;
+      grid-template-columns: minmax(0, 740px) 240px;
+      column-gap: clamp(48px, 6vw, 88px);
+      max-width: 1068px;
+    }
+    .post-layout > :global(*) { grid-column: 1; min-width: 0; }
+    .post-layout > :global(.post-outline) {
+      grid-column: 2;
+      /* 目录随正文滚动，覆盖页头、封面、正文、关联案例和相邻文章。 */
+      grid-row: 1 / span 5;
+      position: sticky;
+      align-self: start;
+      top: 108px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      margin-top: 0;
+    }
   }
 
   .near {
@@ -254,7 +315,7 @@ const date = post?.publishedAt
   }
 
   .near-title {
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.5;
   }
 
@@ -268,14 +329,33 @@ const date = post?.publishedAt
 <script>
   const bar = document.querySelector<HTMLElement>('[data-progress]');
   const article = document.querySelector('article');
+  const outline = document.querySelector<HTMLDetailsElement>('.post-outline');
+  const links = Array.from(outline?.querySelectorAll('a') ?? []);
+  const headings = links.map(link => document.getElementById(link.getAttribute('href')!.slice(1))!);
+  if (outline) {
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const syncOutline = () => { outline.open = wide.matches; };
+    syncOutline();
+    wide.addEventListener('change', syncOutline);
+  }
+
   if (bar && article) {
+    let current = -1;
     const update = () => {
       const r = article.getBoundingClientRect();
       const total = r.height - window.innerHeight;
       const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
       bar.style.setProperty('--p', p.toFixed(4));
+      if (!outline?.open) return;
+      const next = Math.max(0, headings.findLastIndex(h => h.getBoundingClientRect().top <= 120));
+      if (current !== next) {
+        links[current]?.removeAttribute('aria-current');
+        links[next]?.setAttribute('aria-current', 'location');
+        current = next;
+      }
     };
     update();
+    outline?.addEventListener('toggle', update);
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
   }

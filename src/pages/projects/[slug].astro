@@ -3,9 +3,11 @@ import Layout from '../../layouts/Layout.astro';
 import MarkdownContent from '../../components/MarkdownContent.astro';
 import PortableText from '../../components/PortableText.astro';
 import ProjectCase from '../../components/ProjectCase.astro';
-import { cases } from '../../data/projects';
+import { projectsFor } from '../../data/projects';
 import { fetchSanity, projectBySlugQuery } from '../../lib/sanity';
 
+const { t, en } = Astro.locals;
+const { cases } = projectsFor(en);
 export const prerender = false;
 
 const { slug } = Astro.params;
@@ -18,17 +20,17 @@ const description = (project?.description ?? '').replace(/\p{Extended_Pictograph
 ---
 
 {featured ? <ProjectCase project={featured} /> : !project ? (
-  <Layout title="项目不存在 · 任孟锴" noindex>
+  <Layout title={t("项目不存在 · 任孟锴", "Project not found · Mengkai Ren")} noindex>
     <section class="wrap py-16">
-      <h1 class="h1">项目不存在</h1>
-      <a href="/projects" class="pill mt-6">返回项目列表</a>
+      <h1 class="h1">{t("项目不存在", "Project not found")}</h1>
+      <a href="/projects" class="pill mt-6">{t("返回项目列表", "Back to projects")}</a>
     </section>
   </Layout>
 ) : (
-<Layout title={`${project.title} · 任孟锴`} description={description} image={project.thumbnail}>
+<Layout title={`${project.title} · ${t('任孟锴', 'Mengkai Ren')}`} description={description} image={project.thumbnail}>
   <article class="wrap pb-16 pt-8 md:pb-24 md:pt-12">
     <div class="mx-auto max-w-[760px]">
-      <a href="/projects" class="meta font-bold hover:text-ink">← 项目</a>
+      <a href="/projects" class="meta font-bold hover:text-ink">{t("← 项目", "← Projects")}</a>
       <h1 class="h1 mt-6">{project.title}</h1>
       {description && <p class="lead mt-4">{description}</p>}
       {tech.length > 0 && <p class="meta mt-4 font-bold">{tech.join(' · ')}</p>}
@@ -37,12 +39,12 @@ const description = (project?.description ?? '').replace(/\p{Extended_Pictograph
           <div class="mt-6 flex flex-wrap gap-3">
             {project.liveUrl && (
               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class="pill">
-                打开线上版本 ↗
+                {t('打开线上版本', 'Open website')} ↗
               </a>
             )}
             {project.githubUrl && (
               <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" class="pill pill-ghost">
-                看源码 ↗
+                {t('看源码', 'View source')} ↗
               </a>
             )}
           </div>
@@ -54,7 +56,7 @@ const description = (project?.description ?? '').replace(/\p{Extended_Pictograph
       project.thumbnail && (
         <img
           src={project.thumbnail}
-          alt={`${project.title} 截图`}
+          alt={`${project.title} ${t('截图', 'screenshot')}`}
           class="mx-auto mt-10 aspect-video w-full max-w-[960px] rounded-[10px] object-cover"
           loading="eager"
         />
@@ -65,7 +67,7 @@ const description = (project?.description ?? '').replace(/\p{Extended_Pictograph
       project.gallery?.length > 0 && (
         <div class="mx-auto mt-6 grid max-w-[960px] gap-4 md:grid-cols-2">
           {project.gallery.map((img: string) => (
-            <img src={img} alt={`${project.title} 截图`} class="w-full rounded-[10px] object-cover" loading="lazy" />
+            <img src={img} alt={`${project.title} ${t('截图', 'screenshot')}`} class="w-full rounded-[10px] object-cover" loading="lazy" />
           ))}
         </div>
       )

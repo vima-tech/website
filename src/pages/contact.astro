@@ -1,24 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
 
-const phoneNumber = import.meta.env.PUBLIC_PHONE_NUMBER || '';
+const { t } = Astro.locals;
+const phoneNumber = import.meta.env.PUBLIC_PHONE_NUMBER || '15511199912';
 
 const ways = [
-  { label: '邮箱', value: 'renmengkai@gmail.com', href: 'mailto:renmengkai@gmail.com', color: '--line-factory' },
-  ...(phoneNumber
-    ? [{ label: '电话', value: phoneNumber, href: `tel:${phoneNumber.replace(/\s/g, '')}`, color: '--line-uniform' }]
-    : []),
+  { label: t("邮箱", "Email"), value: 'renmengkai@gmail.com', href: 'mailto:renmengkai@gmail.com', color: '--line-factory' },
+  { label: t("电话/微信", "Phone / WeChat"), value: phoneNumber, href: `tel:${phoneNumber.replace(/\s/g, '')}`, color: '--line-uniform' },
   { label: 'GitHub', value: 'renmengkai', href: 'https://github.com/renmengkai', color: '--line-medatlas' },
-  { label: '地址', value: '河北省石家庄市长安区谈固大街', href: '', color: '--line-nutrition' },
+  { label: t("地址", "Address"), value: t("河北省石家庄市长安区谈固大街", "Tangu Street, Chang’an District, Shijiazhuang, Hebei, China"), href: '', color: '--line-nutrition' },
 ];
 ---
 
-<Layout title="联系我 · 任孟锴" description="联系独立开发者、纬蚂科技创办人任孟锴，洽谈软件开发项目或交流技术问题。">
+<Layout title={t("联系我 · 任孟锴", "Contact · Mengkai Ren")} description={t("联系独立开发者、纬蚂科技创办人任孟锴，洽谈软件开发项目或交流技术问题。", "Contact Mengkai Ren, independent developer and founder of Vima Tech, about software projects or technical questions.")}>
   <section class="wrap grid gap-12 pb-16 pt-10 md:grid-cols-[1fr_1.2fr] md:gap-16 md:pb-24 md:pt-16">
     <div>
-      <h1 class="h1">联系我</h1>
+      <h1 class="h1">{t("联系我", "Contact me")}</h1>
       <p class="lead mt-4 max-w-[26em]">
-        有软件项目想一起做，或想聊聊开发手记里的内容，欢迎给我发邮件或留言。聊项目时，可以先说说谁会用这套软件、想解决什么问题。
+        {t("欢迎用下面的手机号加我微信，或在工作时间给我打电话。也可以发邮件或留言。聊项目时，可以先说说谁会用这套软件、想解决什么问题。", "Add me on WeChat using the number below, call during business hours, or send an email or message. For a project, start with who will use the software and what they need to do.")}
       </p>
 
       <ul class="mt-10 border-t-2 border-ink">
@@ -42,46 +41,46 @@ const ways = [
           ))
         }
       </ul>
-      <p class="meta mt-4">工作时间：周一至周五 9:00–18:00，周六 10:00–16:00</p>
+      <p class="meta mt-4">{t("工作时间：周一至周五 9:00–18:00，周六 10:00–16:00", "China time (UTC+8) · Mon–Fri 9:00–18:00, Sat 10:00–16:00")}</p>
     </div>
 
     <form id="contact-form" class="form" novalidate>
-      <h2 class="h3">留言</h2>
+      <h2 class="h3">{t("留言", "Leave a message")}</h2>
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <label for="name" class="label">称呼</label>
+          <label for="name" class="label">{t("称呼", "Name")}</label>
           <input id="name" name="name" type="text" class="field" autocomplete="name" maxlength="50" />
           <p id="name-error" class="err hidden" role="alert"></p>
         </div>
         <div>
-          <label for="email" class="label">邮箱</label>
+          <label for="email" class="label">{t("邮箱", "Email")}</label>
           <input id="email" name="email" type="email" class="field" autocomplete="email" />
           <p id="email-error" class="err hidden" role="alert"></p>
         </div>
       </div>
       <div>
-        <label for="subject" class="label">联系事由</label>
-        <select id="subject" name="subject" class="field">
-          <option value="">请选择</option>
-          <option value="project">项目合作</option>
-          <option value="tech">技术咨询</option>
-          <option value="feedback">反馈建议</option>
-          <option value="other">其他</option>
+        <label for="subject" class="label">{t("联系事由", "Subject")}</label>
+        <select id="subject" name="subject" class="field" required>
+          <option value="" selected disabled hidden>{t("请选择", "Select a subject")}</option>
+          <option value="project">{t("项目合作", "Project inquiry")}</option>
+          <option value="tech">{t("技术咨询", "Technical question")}</option>
+          <option value="feedback">{t("反馈建议", "Feedback")}</option>
+          <option value="other">{t("其他", "Other")}</option>
         </select>
         <p id="subject-error" class="err hidden" role="alert"></p>
       </div>
       <div>
         <div class="flex items-baseline justify-between">
-          <label for="message" class="label">内容</label>
+          <label for="message" class="label">{t("内容", "Message")}</label>
           <span id="char-count" class="meta num">0/2000</span>
         </div>
-        <textarea id="message" name="message" rows="7" class="field resize-y" placeholder="请简述合作方向、项目需求或希望交流的问题"
+        <textarea id="message" name="message" rows="7" class="field resize-y" placeholder={t("请简述合作方向、项目需求或希望交流的问题", "Tell me about your project or question.")}
         ></textarea>
         <p id="message-error" class="err hidden" role="alert"></p>
       </div>
       <div class="flex flex-wrap items-center gap-4">
         <button id="submit-btn" type="submit" class="pill">
-          <span id="btn-text">发送留言</span>
+          <span id="btn-text">{t("发送留言", "Send message")}</span>
         </button>
         <div id="form-status" class="status hidden" role="status"></div>
       </div>
@@ -97,6 +96,12 @@ const ways = [
     gap: 12px;
     padding: 16px 0;
     border-bottom: 1px solid var(--rule);
+  }
+
+  :global(html[lang="en"]) .way { grid-template-columns: 14px 112px 1fr; }
+  @media (max-width: 480px) {
+    :global(html[lang="en"]) .way { grid-template-columns: 14px 1fr; gap: 4px 12px; }
+    :global(html[lang="en"]) .way-value { grid-column: 2; }
   }
 
   .way-dot {
@@ -141,7 +146,7 @@ const ways = [
     margin-top: 6px;
     font-size: var(--fs-xs);
     font-weight: 600;
-    color: #9a3029;
+    color: var(--error);
   }
 
   .status {
@@ -154,7 +159,7 @@ const ways = [
   }
 
   .status[data-ok='false'] {
-    color: #9a3029;
+    color: var(--error);
   }
 
   #submit-btn:disabled {
@@ -165,6 +170,8 @@ const ways = [
 </style>
 
 <script>
+  import { translator } from '../lib/i18n';
+  const t = translator(document.documentElement.lang === 'en');
   const form = document.getElementById('contact-form') as HTMLFormElement;
   const statusEl = document.getElementById('form-status') as HTMLDivElement;
   const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement;
@@ -201,15 +208,15 @@ const ways = [
     const email = fields.email.value.trim();
     const message = fields.message.value.trim();
     const errors: Record<Key, string> = {
-      name: !name ? '请填写称呼' : name.length < 2 ? '称呼至少 2 个字' : '',
-      email: !email ? '请填写邮箱' : !emailRegex.test(email) ? '邮箱格式不对' : '',
-      subject: fields.subject.value ? '' : '请选择联系事由',
+      name: !name ? t("请填写称呼", "Enter your name.") : name.length < 2 ? t("称呼至少 2 个字", "Enter at least 2 characters.") : '',
+      email: !email ? t("请填写邮箱", "Enter your email.") : !emailRegex.test(email) ? t("邮箱格式不对", "Enter a valid email address.") : '',
+      subject: fields.subject.value ? '' : t("请选择联系事由", "Choose a subject."),
       message: !message
-        ? '请填写内容'
+        ? t("请填写内容", "Enter a message.")
         : message.length < 10
-          ? '内容至少 10 个字'
+          ? t("内容至少 10 个字", "Enter at least 10 characters.")
           : message.length > 2000
-            ? '内容不能超过 2000 字'
+            ? t("内容不能超过 2000 字", "Use no more than 2,000 characters.")
             : '',
     };
     (Object.keys(errors) as Key[]).forEach((k) => setError(k, errors[k]));
@@ -227,7 +234,7 @@ const ways = [
   fields.message.addEventListener('input', () => {
     const n = fields.message.value.length;
     charCount.textContent = `${n}/2000`;
-    charCount.style.color = n > 2000 ? '#9a3029' : '';
+    charCount.style.color = n > 2000 ? 'var(--error)' : '';
   });
 
   (Object.keys(fields) as Key[]).forEach((k) => {
@@ -239,7 +246,7 @@ const ways = [
     if (!validate()) return;
 
     submitBtn.disabled = true;
-    btnText.textContent = '发送中…';
+    btnText.textContent = t("发送中…", "Sending…");
     statusEl.classList.add('hidden');
 
     try {
@@ -255,20 +262,20 @@ const ways = [
       });
       const result = await res.json();
       if (result.success) {
-        showStatus(true, result.message || '已收到，我会尽快回复。');
+        showStatus(true, result.message || t("已收到，我会尽快回复。", "Thanks! I’ll reply soon."));
         form.reset();
         charCount.textContent = '0/2000';
       } else {
         if (result.errors) {
           (Object.keys(fields) as Key[]).forEach((k) => setError(k, result.errors[k] ?? ''));
         }
-        showStatus(false, result.message || '没发出去，请检查表单内容。');
+        showStatus(false, result.message || t("没发出去，请检查表单内容。", "Please check your entries and try again."));
       }
     } catch {
-      showStatus(false, '网络出错，没发出去。可以稍后再试，或直接发邮件。');
+      showStatus(false, t("网络出错，没发出去。可以稍后再试，或直接发邮件。", "Network error. Try again later or email me directly."));
     } finally {
       submitBtn.disabled = false;
-      btnText.textContent = '发送留言';
+      btnText.textContent = t("发送留言", "Send message");
     }
   });
 </script>

@@ -1,6 +1,7 @@
 ---
+const { t } = Astro.locals;
 const year = new Date().getFullYear();
-const company = '纬蚂科技（上海）有限公司';
+const company = t("纬蚂科技（上海）有限公司", "Vima Tech (Shanghai) Co., Ltd.");
 
 // 备案信息
 const icpNumber = '沪ICP备2026033959号-1';
@@ -12,14 +13,14 @@ const policeCode = '13010202004665';
   <div class="wrap py-14 md:py-20">
     <div class="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-end">
       <div>
-        <p class="footer-ask">项目合作与技术交流，欢迎来信。</p>
+        <p class="footer-ask">{t("项目合作与技术交流，欢迎来信。", "Get in touch about a project or a technical question.")}</p>
         <a href="mailto:renmengkai@gmail.com" class="footer-mail">renmengkai@gmail.com</a>
       </div>
-      <nav aria-label="页脚导航" class="flex flex-wrap gap-x-6 gap-y-2 md:justify-end">
-        <a href="/projects" class="footer-link">项目</a>
-        <a href="/blog" class="footer-link">手记</a>
-        <a href="/about" class="footer-link">关于</a>
-        <a href="/contact" class="footer-link">联系</a>
+      <nav aria-label={t("页脚导航", "Footer navigation")} class="flex flex-wrap gap-x-6 gap-y-2 md:justify-end">
+        <a href="/projects" class="footer-link">{t("项目", "Projects")}</a>
+        <a href="/blog" class="footer-link">{t("手记", "Notes")}</a>
+        <a href="/about" class="footer-link">{t("关于", "About")}</a>
+        <a href="/contact" class="footer-link">{t("联系", "Contact")}</a>
         <a href="https://github.com/renmengkai" target="_blank" rel="noopener noreferrer" class="footer-link">GitHub</a>
       </nav>
     </div>

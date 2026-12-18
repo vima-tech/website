@@ -5,9 +5,11 @@ import { codeToHtml } from 'shiki';
 
 interface Props {
   content: string | null;
+  withOutline?: boolean;
 }
 
-const { content } = Astro.props;
+const { t } = Astro.locals;
+const { content, withOutline } = Astro.props;
 
 // 语言标签的显示名称映射
 const languageLabels: Record<string, string> = {
@@ -103,17 +105,29 @@ renderer.code = function({ text, lang }: { text: string, lang?: string }) {
   return placeholder;
 };
 
-// 配置 marked
-marked.setOptions({
-  renderer,
-  gfm: true,
-  breaks: true
-});
+const headings: { id: string; depth: number; title: string }[] = [];
+if (withOutline) {
+  const used = new Set<string>();
+  const plainText = new marked.TextRenderer();
+  renderer.heading = function ({ depth, tokens }) {
+    const title = this.parser.parseInline(tokens, plainText).trim();
+    // 保留旧文手写目录的编号格式，例如「1. 项目概述」对应 #1-项目概述。
+    const base = title.toLowerCase().replace(/^(\d+)\.\s*/, '$1-').replace(/[^\p{L}\p{N}-]/gu, '') || 'section';
+    let id = base;
+    for (let i = 2; used.has(id); i++) id = `${base}-${i}`;
+    used.add(id);
+    headings.push({ id, depth, title });
+    return `<h${depth} id="${id}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+  };
+}
+
+const renderTable = renderer.table.bind(renderer);
+renderer.table = (table) => `<div class="table-scroll">${renderTable(table)}</div>`;
 
 // 第一步：解析 Markdown（代码块用占位符）
 let html = '';
 if (content) {
-  html = await marked.parse(content);
+  html = await marked.parse(content, { renderer, gfm: true, breaks: true });
   
   // 第二步：处理代码块，添加高亮
   for (const block of codeBlocks) {
@@ -161,9 +175,9 @@ if (content) {
           <div>
             <span >${displayLanguage}</span>
           </div>
-          <button type="button" class="copy-code-btn" data-code="${escapedForCopy.replace(/"/g, '&quot;')}" title="复制代码">
-            <span class="copy-text">复制</span>
-            <span class="copied-text hidden">已复制!</span>
+          <button type="button" class="copy-code-btn" data-code="${escapedForCopy.replace(/"/g, '&quot;')}" title="${t('复制代码', 'Copy code')}">
+            <span class="copy-text">${t('复制', 'Copy')}</span>
+            <span class="copied-text hidden">${t('已复制!', 'Copied!')}</span>
           </button>
         </div>
         <pre class="${preClasses}">${highlightedCode}</pre>
@@ -173,11 +187,24 @@ if (content) {
     html = html.replace(placeholder, codeBlockHtml);
   }
 } else {
-  html = '<p>暂无内容</p>';
+  html = `<p>${t('暂无内容', 'No content yet.')}</p>`;
 }
+
+// 有些手记以三级标题分章，已有目录的文章保留原目录。
+const chapters = headings.filter(h => h.depth === 2);
+const outline = chapters.length >= 3 ? chapters : headings.filter(h => h.depth === 3);
+const showOutline = outline.length >= 3 && !headings.some(h => h.title === '目录');
 ---
 
-<div class="article">
+{showOutline && (
+  <details class="post-outline">
+    <summary>{t('文章目录', 'Contents')}</summary>
+    <nav aria-label={t('文章目录', 'Contents')} lang="zh-CN">
+      {outline.map(h => <a href={`#${h.id}`}>{h.title}</a>)}
+    </nav>
+  </details>
+)}
+<div class="article" lang={withOutline ? "zh-CN" : undefined}>
   <Fragment set:html={html} />
 </div>
 

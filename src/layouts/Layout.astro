@@ -22,25 +22,27 @@ const {
   noindex = false,
 } = Astro.props;
 
-const summary = description?.trim() || siteDescription;
+const { t } = Astro.locals;
+const dark = Astro.cookies.get('theme')?.value === 'dark';
+const summary = description?.trim() || t(siteDescription, 'Mengkai Ren, independent software developer and founder of Vima Tech in Shijiazhuang. Projects, delivery notes and tools for working with AI coding agents.');
 const ogImage = new URL(image || '/og-image.png', Astro.site).href;
 const canonicalURL = new URL(Astro.url.pathname.replace(/\/+$/, '') || '/', Astro.site).href;
 const jsonLd = schema && JSON.stringify({ '@context': 'https://schema.org', ...schema }).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={t('zh-CN', 'en')} data-theme={dark ? 'dark' : 'light'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={summary} />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content={dark ? '#121212' : '#ffffff'} />
 
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:type" content={type} />
-    <meta property="og:site_name" content={siteName} />
-    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content={t(siteName, 'Mengkai Ren')} />
+    <meta property="og:locale" content={t('zh_CN', 'en_US')} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={summary} />
@@ -59,7 +61,7 @@ const jsonLd = schema && JSON.stringify({ '@context': 'https://schema.org', ...s
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
-      >跳到正文</a
+      >{t('跳到正文', 'Skip to content')}</a
     >
     <Header />
     <main id="main" class="flex-1">

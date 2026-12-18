@@ -80,7 +80,7 @@ function getClientIP(request: Request): string {
 }
 
 // 检查速率限制
-async function checkRateLimit(ip: string): Promise<{ allowed: boolean; retryAfter?: number; message?: string }> {
+async function checkRateLimit(ip: string, t: App.Locals['t']): Promise<{ allowed: boolean; retryAfter?: number; message?: string }> {
   const now = Date.now();
   const kv = await getKvStore();
   
@@ -104,7 +104,7 @@ async function checkRateLimit(ip: string): Promise<{ allowed: boolean; retryAfte
     return { 
       allowed: false, 
       retryAfter,
-      message: `请求过于频繁，请${retryAfter}秒后重试`
+      message: t(`请求过于频繁，请${retryAfter}秒后重试`, `Too many requests. Try again in ${retryAfter} seconds.`)
     };
   }
   
@@ -114,7 +114,7 @@ async function checkRateLimit(ip: string): Promise<{ allowed: boolean; retryAfte
     return { 
       allowed: false, 
       retryAfter,
-      message: `请求过于频繁，请${Math.ceil(retryAfter / 60)}分钟后重试`
+      message: t(`请求过于频繁，请${Math.ceil(retryAfter / 60)}分钟后重试`, `Too many requests. Try again in ${Math.ceil(retryAfter / 60)} minutes.`)
     };
   }
   
@@ -122,7 +122,7 @@ async function checkRateLimit(ip: string): Promise<{ allowed: boolean; retryAfte
     return { 
       allowed: false, 
       retryAfter: 3600,
-      message: '您今天的消息数量已达上限，请明天再试'
+      message: t("您今天的消息数量已达上限，请明天再试", "You’ve reached the daily limit. Please try again tomorrow.")
     };
   }
   
@@ -192,40 +192,40 @@ function isValidEmail(email: string): boolean {
 }
 
 // 验证表单数据
-function validateFormData(data: Partial<ContactFormData>): ValidationResult {
+function validateFormData(data: Partial<ContactFormData>, t: App.Locals['t']): ValidationResult {
   const errors: Record<string, string> = {};
 
   // 姓名验证
   if (!data.name || data.name.trim().length === 0) {
-    errors.name = '请输入您的姓名';
+    errors.name = t("请输入您的姓名", "Enter your name.");
   } else if (data.name.trim().length < 2) {
-    errors.name = '姓名至少需要2个字符';
+    errors.name = t("姓名至少需要2个字符", "Enter at least 2 characters.");
   } else if (data.name.trim().length > 50) {
-    errors.name = '姓名不能超过50个字符';
+    errors.name = t("姓名不能超过50个字符", "Use no more than 50 characters.");
   }
 
   // 邮箱验证
   if (!data.email || data.email.trim().length === 0) {
-    errors.email = '请输入您的邮箱';
+    errors.email = t("请输入您的邮箱", "Enter your email.");
   } else if (!isValidEmail(data.email.trim())) {
-    errors.email = '请输入有效的邮箱地址';
+    errors.email = t("请输入有效的邮箱地址", "Enter a valid email address.");
   }
 
   // 主题验证
   const validSubjects = ['project', 'tech', 'feedback', 'other'];
   if (!data.subject || data.subject.trim().length === 0) {
-    errors.subject = '请选择咨询类型';
+    errors.subject = t("请选择咨询类型", "Choose a subject.");
   } else if (!validSubjects.includes(data.subject)) {
-    errors.subject = '请选择有效的咨询类型';
+    errors.subject = t("请选择有效的咨询类型", "Choose a valid subject.");
   }
 
   // 消息内容验证
   if (!data.message || data.message.trim().length === 0) {
-    errors.message = '请输入消息内容';
+    errors.message = t("请输入消息内容", "Enter a message.");
   } else if (data.message.trim().length < 10) {
-    errors.message = '消息内容至少需要10个字符';
+    errors.message = t("消息内容至少需要10个字符", "Enter at least 10 characters.");
   } else if (data.message.trim().length > 2000) {
-    errors.message = '消息内容不能超过2000个字符';
+    errors.message = t("消息内容不能超过2000个字符", "Use no more than 2,000 characters.");
   }
 
   return {
@@ -234,11 +234,11 @@ function validateFormData(data: Partial<ContactFormData>): ValidationResult {
   };
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, locals: { t } }) => {
   try {
     // 获取客户端IP并检查速率限制
     const clientIP = getClientIP(request);
-    const rateLimit = await checkRateLimit(clientIP);
+    const rateLimit = await checkRateLimit(clientIP, t);
     
     if (!rateLimit.allowed) {
       return new Response(JSON.stringify({
@@ -258,7 +258,7 @@ export const POST: APIRoute = async ({ request }) => {
     const body = await request.json();
     
     // 验证数据
-    const validation = validateFormData(body);
+    const validation = validateFormData(body, t);
     
     if (!validation.valid) {
       return new Response(JSON.stringify({
@@ -303,7 +303,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     return new Response(JSON.stringify({
       success: true,
-      message: '消息发送成功，我们会尽快回复您！',
+      message: t("消息发送成功，我们会尽快回复您！", "Thanks for your message. I’ll reply soon."),
       id
     }), {
       status: 200,
@@ -315,7 +315,7 @@ export const POST: APIRoute = async ({ request }) => {
     
     return new Response(JSON.stringify({
       success: false,
-      message: '服务器错误，请稍后重试'
+      message: t("服务器错误，请稍后重试", "Server error. Please try again later.")
     }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }

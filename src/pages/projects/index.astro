@@ -1,59 +1,159 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { cases, otherProjects } from '../../data/projects';
+import { projectsFor } from '../../data/projects';
+
+const { t, en } = Astro.locals;
+const { projectGroups } = projectsFor(en);
+const statuses: Record<string, string> = {
+  '已上线': 'Live',
+  '部分已上线': 'Partly live',
+  '已实现': 'Implemented',
+  '开发中': 'In development',
+  '已开源': 'Open source',
+  '研究与原型': 'Research & prototypes',
+};
+const size = (group: (typeof projectGroups)[number]) => group.projects.length + (group.featured ? 1 : 0);
+const total = projectGroups.reduce((sum, group) => sum + size(group), 0);
 ---
 
-<Layout title="软件开发案例 · 任孟锴" description="河北工厂网如何连接采购商与厂家，MedAtlas 如何接入医院工作站，AutoForge 如何组织 AI 编码与人工审核。">
-  <div class="wrap py-12 md:py-16">
-    <h1 class="h1">软件开发案例</h1>
-    {cases.map((project) => (
-      <article id={project.id}>
-        <div class:list={['illustration', project.id]} aria-hidden="true"></div>
-        <div>
-          <h2 class="h2">{project.name}</h2>
-          <p>{project.detail}</p>
-          <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-            <a class="text-link" href={`/projects/${project.id}`}>阅读 {project.name} 案例 <span aria-hidden="true">→</span></a>
-            <a class="text-link" href={project.href}>访问 {project.name} 官网 <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </article>
-    ))}
+<Layout title={t("项目与案例 · 任孟锴", "Projects · Mengkai Ren")} description={t("按行业查看任孟锴的软件开发案例、开源工具和研究原型，涵盖医疗信息化、工业与新能源、产业互联网、AI 开发工具和政务应用。", "Browse software projects, open-source tools and prototypes by industry, from healthcare and manufacturing to AI development.")}>
+  <div class="wrap py-10 md:py-16">
+    <header>
+      <h1 class="h1">{t("项目与案例", "Projects")}</h1>
+      <p>{projectGroups.length} {t('个方向', 'areas')} · {total} {t('个项目', 'projects')}</p>
+    </header>
 
-    <section id="more">
-      <h2 class="h2">其他项目</h2>
-      <dl>
-        {otherProjects.map((project) => (
-          <div>
-            <dt>{project.name}</dt>
-            <dd>{project.summary}</dd>
-          </div>
+    <div class="directory" id="more">
+      <nav aria-label={t("按行业浏览", "Browse by industry")}>
+        {projectGroups.map(group => (
+          <a href={`#${group.id}`}>{group.title}<span>{size(group)}</span></a>
         ))}
-      </dl>
-    </section>
+      </nav>
+      <div>
+        {projectGroups.map(({ id, title, featured, projects }) => (
+          <section id={id} aria-labelledby={`${id}-title`}>
+            <h2 class="h2" id={`${id}-title`}>{title}</h2>
+            {featured && (
+              <article id={featured.id}>
+                <div class:list={['illustration', featured.id]} aria-hidden="true"></div>
+                <div>
+                  <div class="project-name">
+                    <h3>{featured.name}</h3>
+                    <span class="status">{t(featured.status, statuses[featured.status])}</span>
+                  </div>
+                  <p>{featured.detail}</p>
+                  <div class="links">
+                    <a class="text-link" href={`/projects/${featured.id}`}>{t(`阅读 ${featured.name} 案例`, 'Read case study')} <span class="arrow" aria-hidden="true">→</span></a>
+                    <a class="text-link" href={featured.href}>{t("访问官网", "Website")} <span class="arrow arrow-out" aria-hidden="true">↗</span></a>
+                  </div>
+                </div>
+              </article>
+            )}
+            <ul>
+              {projects.map(project => (
+                <li id={project.id}>
+                  <div class="project-name">
+                    <h3>{project.href
+                      ? <a href={project.href}>{project.name} <span class="arrow arrow-out" aria-hidden="true">↗</span></a>
+                      : project.name}</h3>
+                    {project.status && <span class="status">{t(project.status, statuses[project.status])}</span>}
+                  </div>
+                  <p>{project.summary}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
   </div>
 </Layout>
 
 <style>
-  h1 { margin-bottom: 24px; }
-  article, dl > div {
-    display: grid;
-    gap: 6px;
-    border-top: 1px solid var(--rule);
+  header, .project-name, .links, nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px 16px;
   }
-  article { align-items: center; gap: 20px; padding-block: 32px; }
-  .illustration { width: min(70%, 228px); justify-self: center; }
-  article p { margin-top: 12px; max-width: 40em; font-size: clamp(16px, 1.4vw, 18px); }
-  article span { font-size: .75em; font-weight: 500; }
-  article a:hover { text-decoration: underline; text-underline-offset: 6px; }
-  article a:hover span { color: var(--focus); }
-  article p, dd { color: var(--ink-2); }
-  #more { padding-top: 40px; }
-  dl { margin-top: 24px; }
-  dl > div { padding-block: 18px; }
-  dt { font-weight: 700; }
-  @media (min-width: 760px) {
-    article, dl > div { grid-template-columns: 28% 1fr; gap: 32px; }
-    .illustration { width: min(92%, 228px); justify-self: start; }
+  header { flex-wrap: wrap; align-items: baseline; margin-bottom: clamp(28px, 4vw, 52px); }
+  header p { font-size: 15px; color: var(--ink-3); }
+  .directory { display: grid; gap: 40px; align-items: start; }
+  nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  nav a {
+    justify-content: space-between;
+    gap: 4px;
+    padding: 9px 12px;
+    border-radius: 999px;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    font-size: 14px;
+    font-weight: 500;
+    transition: background-color 180ms, color 180ms;
+  }
+  nav span { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+  nav a:hover, h3 a:hover { color: var(--focus); }
+  section + section { margin-top: clamp(48px, 6vw, 80px); }
+  h2 { margin-bottom: 20px; }
+  article {
+    display: grid;
+    align-items: center;
+    gap: 20px;
+    padding: clamp(20px, 2.5vw, 32px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 12px;
+  }
+  .illustration { width: min(76%, 210px); justify-self: center; }
+  .project-name { justify-content: space-between; }
+  h3 { font-size: clamp(18px, 1.55vw, 20px); font-weight: 700; line-height: 1.5; }
+  .project-name h3 { word-break: keep-all; overflow-wrap: anywhere; }
+  article h3 { font-size: 24px; }
+  .status {
+    flex-shrink: 0;
+    padding: 3px 12px;
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    border-radius: 999px;
+  }
+  section p { margin-top: 8px; max-width: 44em; color: var(--ink-2); text-wrap: pretty; }
+  .links { flex-wrap: wrap; margin-top: 16px; }
+  li { padding-block: 22px; border-bottom: 1px solid var(--rule); }
+  h2 + ul { border-top: 1px solid var(--rule); }
+  li:target h3 { text-decoration: underline 3px var(--accent); text-underline-offset: 6px; }
+  :global(html[lang="en"]) .project-name { flex-wrap: wrap; }
+  @media (max-width: 599px) {
+    :global(html[lang="en"]) nav a { padding: 8px 12px; font-size: 13px; line-height: 1.35; }
+  }
+  @media (min-width: 600px) {
+    nav { grid-template-columns: repeat(3, 1fr); }
+    article { grid-template-columns: minmax(150px, 26%) 1fr; gap: 28px; }
+    .illustration { width: 100%; }
+  }
+  @media (min-width: 960px) {
+    .directory { grid-template-columns: 224px 1fr; gap: clamp(48px, 7vw, 108px); }
+    nav { position: sticky; top: 104px; grid-template-columns: 1fr; gap: 4px; }
+    nav a { padding: 10px 18px; font-size: 16px; background: transparent; }
+    nav a:hover, nav a[aria-current] { background: var(--paper-2); }
+    nav a[aria-current] { color: var(--ink); font-weight: 700; }
+    nav a[aria-current] span { color: var(--focus); }
+    section { scroll-margin-top: 16px; }
   }
 </style>
+
+<script>
+  const groups = Array.from(document.querySelectorAll('.directory section'));
+  const links = document.querySelectorAll('.directory nav a');
+  let active = -1;
+  function syncGroup() {
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const next = atEnd ? groups.length - 1 : Math.max(0, groups.findLastIndex(group => group.getBoundingClientRect().top <= 120));
+    if (active === next) return;
+    links[active]?.removeAttribute('aria-current');
+    links[next]?.setAttribute('aria-current', 'location');
+    active = next;
+  }
+  syncGroup();
+  window.addEventListener('scroll', syncGroup, { passive: true });
+  window.addEventListener('resize', syncGroup);
+</script>

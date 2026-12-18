@@ -1,6 +1,8 @@
 ---
+import { categoryLabel } from '../lib/i18n';
 import CatShape from './CatShape.astro';
 
+const { en } = Astro.locals;
 interface Props {
   post: {
     title: string;
@@ -21,15 +23,15 @@ const date = post.publishedAt ? post.publishedAt.slice(0, 10).replaceAll('-', '.
 <a href={`/blog/${slug}`} class="post-row row-bleed">
   <span class="post-date meta num">{date}</span>
   <span class="min-w-0">
-    <span class="post-title">{post.title.trim()}</span>
-    {showExcerpt && post.excerpt && <span class="post-excerpt">{post.excerpt}</span>}
+    <span class="post-title" lang="zh-CN">{post.title.trim()}</span>
+    {showExcerpt && post.excerpt && <span class="post-excerpt" lang="zh-CN">{post.excerpt}</span>}
     {
       cats.length > 0 && (
         <span class="post-cats">
           {cats.map((c) => (
             <span class="post-cat">
               <CatShape title={c.title} />
-              {c.title}
+              {categoryLabel(c.title, en)}
             </span>
           ))}
         </span>

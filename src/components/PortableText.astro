@@ -29,6 +29,7 @@ interface Props {
   blocks: Block[] | null;
 }
 
+const { t } = Astro.locals;
 const { blocks } = Astro.props;
 
 // 渲染单个 block
@@ -220,9 +221,9 @@ async function renderCodeBlock(block: Block): Promise<string> {
         <div>
           ${headerLabel}
         </div>
-        <button type="button" class="copy-code-btn" data-code="${escapedForCopy.replace(/"/g, '&quot;')}" title="复制代码">
-          <span class="copy-text">复制</span>
-          <span class="copied-text hidden">已复制!</span>
+        <button type="button" class="copy-code-btn" data-code="${escapedForCopy.replace(/"/g, '&quot;')}" title="${t('复制代码', 'Copy code')}">
+          <span class="copy-text">${t('复制', 'Copy')}</span>
+          <span class="copied-text hidden">${t('已复制!', 'Copied!')}</span>
         </button>
       </div>
       <pre class="${preClasses}">${highlightedCode}</pre>
@@ -241,7 +242,7 @@ if (blocks && blocks.length > 0) {
     }
   }
 } else {
-  html = '<p>暂无内容</p>';
+  html = `<p>${t('暂无内容', 'No content yet.')}</p>`;
 }
 ---
 

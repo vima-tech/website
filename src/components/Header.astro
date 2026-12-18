@@ -1,45 +1,143 @@
 ---
+const { t, en } = Astro.locals;
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/', label: '首页' },
-  { href: '/projects', label: '项目' },
-  { href: '/blog', label: '手记' },
-  { href: '/about', label: '关于' },
-  { href: '/contact', label: '联系我' },
+  { href: '/', label: t('首页', 'Home') },
+  { href: '/projects', label: t('项目', 'Projects') },
+  { href: '/blog', label: t('手记', 'Notes') },
+  { href: '/about', label: t('关于', 'About') },
+  { href: '/contact', label: t('联系我', 'Contact') },
 ];
 ---
 <header class="site-header">
   <div class="wrap header-inner">
-    <a href="/" class="brand" aria-label="任孟锴 · 首页">
+    <a href="/" class="brand" aria-label={t('任孟锴 · 首页', 'Mengkai Ren · Home')}>
       <img src="/favicon.svg" width="32" height="32" alt="" />
-      <strong>任孟锴</strong><span>一人公司</span>
+      <strong>{t('任孟锴', 'Mengkai Ren')}</strong><span>{t('一人公司', 'Solo founder')}</span>
     </a>
-    <nav aria-label="主导航">
+    <nav id="main-nav" aria-label={t('主导航', 'Main navigation')}>
       {nav.map(({href,label}) => <a href={href} aria-current={path === href || path.startsWith(href + '/') ? 'page' : undefined}>{label}</a>)}
     </nav>
+    <div class="controls">
+      <button type="button" id="language" lang={en ? 'zh-CN' : 'en'} aria-label={t('Switch to English', '切换到中文')}>{t('EN', '中文')}</button>
+      <button type="button" id="theme" aria-label={t('深色主题', 'Dark theme')} aria-pressed={Astro.cookies.get('theme')?.value === 'dark' ? 'true' : 'false'}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="moon" d="M20.8 13A9 9 0 0 1 11 3.2 9 9 0 1 0 20.8 13Z" />
+          <g class="sun">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </g>
+        </svg>
+      </button>
+      <button type="button" id="menu" aria-label={t('导航菜单', 'Menu')} aria-controls="main-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="bars" d="M3 6h18M3 12h18M3 18h18" />
+          <path class="close" d="m5 5 14 14M5 19 19 5" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 <style>
   .site-header { background:var(--paper); border-bottom:1px solid var(--rule); position:sticky; top:0; z-index:50; }
-  .header-inner,.brand,nav { display:flex; align-items:center; }
-  .header-inner { justify-content:space-between; min-height:72px; gap:20px; }
-  .brand { gap:10px; white-space:nowrap; }
+  .header-inner,.brand,nav,.controls { display:flex; align-items:center; }
+  .header-inner { min-height:72px; gap:20px; }
+  .brand { margin-right:auto; gap:10px; white-space:nowrap; }
   .brand strong { font-size:18px; }
   .brand span { border-left:1px solid var(--rule); padding-left:12px; color:var(--ink-3); font-size:14px; }
   nav { gap:6px; }
   nav a { padding:7px 12px; font-size:15px; border-radius:999px; color:var(--ink-2); }
-  nav a:hover { background:var(--paper-2); color:var(--ink); }
-  nav a[aria-current]:not(:last-child) { color:var(--ink); font-weight:700; text-decoration:underline 3px var(--accent); text-underline-offset:7px; }
+  nav a, button { transition:background-color 180ms, color 180ms; }
+  nav a:hover, button:hover { background:var(--paper-2); color:var(--ink); }
+  nav a[aria-current]:not(:last-child) { color:var(--ink); font-weight:700; }
   nav a:last-child { background:var(--ink); color:var(--paper); padding-inline:18px; }
-  @media(max-width:680px) {
+  nav a:last-child:hover { background:var(--button-hover); }
+  @media (min-width:761px) {
+    nav a[aria-current] { position:relative; }
+    nav a[aria-current]:not(:last-child)::after {
+      content:'';
+      position:absolute;
+      inset:auto 12px 5px;
+      height:3px;
+      background:var(--accent);
+      transform-origin:left;
+      animation:draw-line 240ms ease-out;
+    }
+    @keyframes draw-line { from { transform:scaleX(0); } }
+  }
+  .controls { gap:2px; }
+  button { display:grid; place-items:center; height:40px; min-width:40px; border-radius:999px; font-size:14px; font-weight:600; }
+  svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+  #menu { display:none; }
+  svg > * {
+    transform-origin:center;
+    transition:transform 240ms ease-out, opacity 150ms;
+  }
+  .sun, .close { opacity:0; transform:rotate(-35deg) scale(.7); }
+  [aria-pressed=true] .moon, [aria-expanded=true] .bars { opacity:0; transform:rotate(35deg) scale(.7); }
+  [aria-pressed=true] .sun, [aria-expanded=true] .close { opacity:1; transform:none; }
+  @media(max-width:960px) {
     .brand span { display:none; }
-    .header-inner { min-height:62px; gap:8px; }
-    nav { gap:0; }
-    nav a,nav a:last-child { padding:7px 6px; font-size:13px; white-space:nowrap; }
-    nav a:last-child { padding-inline:10px; margin-left:4px; }
+  }
+  @media(max-width:760px) {
+    .header-inner { min-height:62px; gap:4px; }
     .brand { gap:6px; }
     .brand img { width:26px; height:26px; }
     .brand strong {font-size:16px;}
+    #menu { display:grid; }
+    nav {
+      display:none;
+      position:absolute;
+      inset:100% 0 auto;
+      flex-direction:column;
+      align-items:stretch;
+      padding:12px 16px 20px;
+      border-block:1px solid var(--rule);
+      background:var(--paper);
+    }
+    nav a, nav a:last-child { padding:9px 16px; }
+    nav a[aria-current]:not(:last-child) { text-decoration:underline 3px var(--accent); text-underline-offset:7px; }
+    .header-inner:has([aria-expanded=true]) nav { display:flex; }
   }
-  @media(max-width:365px) { .brand img { display:none; } }
 </style>
+
+<script>
+  const root = document.documentElement;
+  const theme = document.querySelector<HTMLButtonElement>('#theme')!;
+  const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+  const nav = document.querySelector<HTMLElement>('#main-nav')!;
+  function remember(key: string, value: string) {
+    document.cookie = `${key}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
+  document.querySelector('#language')!.addEventListener('click', () => {
+    remember('lang', root.lang === 'en' ? 'zh' : 'en');
+    location.reload();
+  });
+  theme.addEventListener('click', () => {
+    const dark = root.dataset.theme !== 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    remember('theme', root.dataset.theme);
+    theme.setAttribute('aria-pressed', String(dark));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121212' : '#ffffff');
+  });
+  function closeMenu() {
+    menu.setAttribute('aria-expanded', 'false');
+  }
+  menu.addEventListener('click', event => {
+    const open = menu.getAttribute('aria-expanded') !== 'true';
+    menu.setAttribute('aria-expanded', String(open));
+    if (open && event.detail === 0) nav.querySelector('a')?.focus();
+  });
+  document.addEventListener('focusin', event => {
+    if (event.target !== menu && !nav.contains(event.target as Node)) closeMenu();
+  });
+  document.addEventListener('click', event => {
+    if (!menu.contains(event.target as Node)) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      closeMenu();
+      menu.focus();
+    }
+  });
+</script>

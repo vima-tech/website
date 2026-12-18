@@ -1,4 +1,5 @@
 import { defineMiddleware } from 'astro:middleware';
+import { translator } from './lib/i18n';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
@@ -31,5 +32,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
     });
   }
   
-  return next();
+  context.locals.en = context.cookies.get('lang')?.value === 'en';
+  context.locals.t = translator(context.locals.en);
+  const response = await next();
+  if (response.headers.get('content-type')?.startsWith('text/html')) {
+    response.headers.append('Vary', 'Cookie');
+  }
+  return response;
 });
