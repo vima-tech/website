@@ -1,36 +1,31 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { ADMIN_COOKIE, ADMIN_COOKIE_MAX_AGE, adminOk, passwordOk, sessionToken } from '../../lib/admin';
 
 // 强制此页面使用 SSR 而非静态生成
 export const prerender = false;
 
-// 检测是否在 Deno 环境中
-const isDeno = typeof (globalThis as any).Deno !== 'undefined';
-
-// 获取环境变量（支持 Deno 和 Node.js）
-function getEnv(key: string): string | undefined {
-  if (isDeno) {
-    return (globalThis as any).Deno.env.get(key);
-  }
-  return import.meta.env?.[key];
+// 鉴权见 src/lib/admin.ts。登录由下方脚本以 JSON 提交密码（不走表单提交：反向代理后来源校验可能误判；也不放进网址），
+// 成功后发只有服务器能读的 cookie，7 天有效。
+if (Astro.request.method === 'POST') {
+  let pwd = '';
+  try { pwd = String((await Astro.request.json())?.pwd ?? ''); } catch {}
+  const json = (body: object, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  if (!passwordOk(pwd)) return json({ success: false, message: '密码错误，或服务器未设置 ADMIN_PASSWORD' }, 401);
+  Astro.cookies.set(ADMIN_COOKIE, sessionToken(pwd), {
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: Astro.url.protocol === 'https:' || Astro.request.headers.get('x-forwarded-proto') === 'https',
+    path: '/',
+    maxAge: ADMIN_COOKIE_MAX_AGE,
+  });
+  return json({ success: true });
 }
-
-// 简单的密码保护（生产环境应该使用更强的认证）
-const ADMIN_PASSWORD = getEnv('ADMIN_PASSWORD') || 'deiulphydhydkljdu';
-
-// 检查认证 - 使用 Astro.url 而非 new URL(Astro.request.url)
-const password = Astro.url.searchParams.get('pwd');
-const isAuthenticated = password === ADMIN_PASSWORD;
-
-// DEBUG: 记录认证调试信息
-console.log('[DEBUG] === 留言管理页面调试 ===');
-console.log('[DEBUG] Astro.url:', Astro.url.toString());
-console.log('[DEBUG] Astro.url.search:', Astro.url.search);
-console.log('[DEBUG] 输入的密码:', password);
-console.log('[DEBUG] 正确的密码:', ADMIN_PASSWORD);
-console.log('[DEBUG] 密码是否匹配:', password === ADMIN_PASSWORD);
-console.log('[DEBUG] isAuthenticated:', isAuthenticated);
-console.log('=============================');
+if (Astro.url.searchParams.has('logout')) {
+  Astro.cookies.delete(ADMIN_COOKIE, { path: '/' });
+  return Astro.redirect('/admin/messages');
+}
+const isAuthenticated = adminOk(Astro.request, Astro.cookies);
 
 // 获取消息数据
 let messages: any[] = [];
@@ -38,22 +33,16 @@ let error: string | null = null;
 
 if (isAuthenticated) {
   try {
-    console.log('[DEBUG] 开始获取留言数据...');
-    const response = await fetch(`${Astro.url.origin}/api/contact`);
-    console.log('[DEBUG] API 响应状态:', response.status);
+    const response = await fetch(`${Astro.url.origin}/api/contact`, { headers: { cookie: Astro.request.headers.get('cookie') ?? '' } });
     const data = await response.json();
-    console.log('[DEBUG] API 返回数据:', JSON.stringify(data));
     if (data.success) {
       messages = data.data;
     } else {
       error = data.message || '获取消息失败';
     }
   } catch (e) {
-    console.log('[DEBUG] 获取消息失败:', e);
     error = '获取消息失败: ' + (e as Error).message;
   }
-} else {
-  console.log('[DEBUG] 未认证，不获取留言数据');
 }
 
 // 格式化日期
@@ -95,7 +84,7 @@ const statusText = {
     <div class="min-h-screen flex items-center justify-center bg-gray-50">
       <div class="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
         <h1 class="text-2xl font-bold text-gray-900 mb-6 text-center">消息管理</h1>
-        <form method="get" class="space-y-4">
+        <form id="login" class="space-y-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">管理密码</label>
             <input 
@@ -106,6 +95,7 @@ const statusText = {
               required
             />
           </div>
+          <p id="login-error" class="text-sm text-red-600" role="alert"></p>
           <button 
             type="submit"
             class="w-full bg-gray-900 text-white py-3 rounded-xl font-medium hover:bg-gray-800 transition-colors"
@@ -127,7 +117,7 @@ const statusText = {
                 共 {messages.length} 条消息
               </span>
               <a 
-                href="/admin/messages?pwd=" 
+                href="/admin/messages?logout=1" 
                 class="text-sm text-red-600 hover:text-red-700"
               >
                 退出
@@ -186,6 +176,11 @@ const statusText = {
                       </span>
                     </div>
                     
+                    {(msg.company || msg.phone || msg.budget || msg.timeline) && (
+                      <p class="text-sm text-gray-500 mb-2">
+                        {[msg.company && `公司：${msg.company}`, msg.phone && `电话：${msg.phone}`, msg.budget && `预算：${msg.budget}`, msg.timeline && `期望上线：${msg.timeline}`].filter(Boolean).join('　')}
+                      </p>
+                    )}
                     <p class="text-gray-700 whitespace-pre-wrap">{msg.message}</p>
                   </div>
                   
@@ -223,6 +218,17 @@ const statusText = {
 </Layout>
 
 <script>
+  // 登录：JSON 提交密码，成功后服务器写 cookie，刷新即进入
+  document.getElementById('login')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const pwd = (form.elements.namedItem('pwd') as HTMLInputElement).value;
+    const res = await fetch('/admin/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pwd }) });
+    if (res.ok) { location.replace('/admin/messages'); return; }
+    const msg = await res.json().catch(() => ({ message: '登录失败' }));
+    document.getElementById('login-error')!.textContent = msg.message;
+  });
+
   // 处理标记已读按钮
   document.querySelectorAll('.action-btn').forEach(btn => {
     btn.addEventListener('click', async (e) => {

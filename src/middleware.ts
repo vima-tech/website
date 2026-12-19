@@ -4,6 +4,10 @@ import { translator } from './lib/i18n';
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
+  // 改过网址的文章：旧网址 301 到新网址（须先在 CMS 发布新 slug 再部署）
+  const moved: Record<string, string> = { '/blog/pop-fctix5-rime': '/blog/pop-fcitx5-rime' };
+  if (moved[pathname]) return context.redirect(moved[pathname], 301);
+
   // 裸域统一跳到 www，与 canonical、sitemap 保持同一个网址
   if (context.url.hostname === 'mengkai.ren') {
     return context.redirect(`https://www.mengkai.ren${pathname}${context.url.search}`, 301);

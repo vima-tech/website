@@ -143,6 +143,8 @@ const date = post?.publishedAt
               text={t('我是任孟锴，在石家庄经营纬蚂科技，用 AI 编码代理给企业做软件和提效工具。说说你们的场景，我们一起看看从哪一步开始。', 'I’m Mengkai Ren. I run Vima Tech and build software and internal tools with AI coding agents. Tell me about your workflow and we can find a place to start.')} />
           )}
 
+          <p class="subscribe">{t('想收到新文章？', 'Want new posts?')}<a class="ink-link" href="/rss.xml">{t('订阅 RSS', 'Subscribe via RSS')}</a></p>
+
           {(newer || older) && (
             <nav aria-label={t("相邻文章", "Other posts")} class="near">
               {older ? (
@@ -168,6 +170,8 @@ const date = post?.publishedAt
 </Layout>
 
 <style>
+  .subscribe { margin-top: 16px; font-size: 15px; color: var(--ink-2); }
+  .subscribe a { margin-left: 4px; }
   /* 阅读进度：贴在顶栏下方的一条线 */
   .progress {
     position: sticky;

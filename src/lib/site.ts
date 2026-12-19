@@ -8,6 +8,7 @@ export function personSchema(site: URL) {
     name: '任孟锴',
     alternateName: 'renmk',
     url: new URL('/about', site).href,
+    email: 'hi@mengkai.ren',
     jobTitle: '独立开发者',
     worksFor: { '@type': 'Organization', name: '纬蚂科技（上海）有限公司' },
     sameAs: ['https://github.com/renmengkai'],

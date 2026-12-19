@@ -9,6 +9,7 @@
 //
 // 文件格式：开头 --- 包住的头信息，一行一个 key: value；之后全是正文 Markdown（正文里可写 HTML）。
 //   title（必填） slug（必填，小写字母数字和 -） category（分类名称，如 实战笔记） excerpt（摘要，也是 SEO 描述）
+//   renamedFrom（选填：改网址时写旧 slug，按旧 slug 找到原文章并改成新 slug；旧网址的 301 跳转写在 src/middleware.ts）
 //   publishedAt（如 2026-12-18T10:00:00+08:00，不写则用现在） author（作者名，默认 renmk）
 //
 // 写入凭据：环境变量 SANITY_TOKEN，或 `npx -y @sanity/cli login` 登录后保存在 ~/.config/sanity/config.json 的令牌。
@@ -20,7 +21,7 @@ const PROJECT = 'k2j30muc', DATASET = 'production', API = 'v2024-01-01';
 const SITE = 'https://www.mengkai.ren';
 const ROOT = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const POSTS_DIR = path.join(ROOT, 'content', 'posts');
-const FIELDS = ['title', 'slug', 'category', 'excerpt', 'publishedAt', 'author'];
+const FIELDS = ['title', 'slug', 'category', 'excerpt', 'publishedAt', 'author', 'renamedFrom'];
 
 const die = (m) => { console.error('✗ ' + m); process.exit(1); };
 
@@ -78,11 +79,11 @@ async function publish(file, { dryRun, verify }) {
   const { meta, body } = parse(file);
   const author = meta.author || 'renmk';
   const ref = await query(`{
-    "post": *[_type=="post" && slug.current==$slug && !(_id in path("drafts.**"))][0]._id,
+    "post": *[_type=="post" && slug.current in [$slug, $old] && !(_id in path("drafts.**"))][0]._id,
     "cat": *[_type=="category" && title==$cat][0]._id,
     "author": *[_type=="author" && name==$author][0]._id,
     "cats": *[_type=="category"].title
-  }`, { slug: meta.slug, cat: meta.category || '', author });
+  }`, { slug: meta.slug, old: meta.renamedFrom || meta.slug, cat: meta.category || '', author });
   if (meta.category && !ref.cat) die(`没有分类「${meta.category}」，现有：${ref.cats.join('、')}`);
   if (!ref.author) die(`没有作者「${author}」`);
   const at = meta.publishedAt ? new Date(meta.publishedAt) : new Date();

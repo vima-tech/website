@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>站标草图 · K 与 R 两版</title>
+<style>
+  :root { --ink:#1a1a1a; --ink-2:#474c49; --ink-3:#626863; --rule:#dddeda; --paper:#fff; --paper-2:#f6f7f6; --accent:#4ade80; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:40px 48px 80px; font-family:Inter,system-ui,-apple-system,'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif; color:var(--ink); background:var(--paper); line-height:1.6; }
+  h1 { font-size:28px; margin:0 0 4px; }
+  .lead { color:var(--ink-2); margin:0 0 32px; font-size:15px; }
+  h2 { font-size:18px; margin:40px 0 4px; padding-top:24px; border-top:1px solid var(--rule); }
+  .note { color:var(--ink-3); font-size:13px; margin:0 0 16px; }
+  table { border-collapse:collapse; }
+  th { font-size:13px; font-weight:600; color:var(--ink-2); text-align:left; padding:0 24px 8px 0; }
+  td { padding:8px 24px 8px 0; vertical-align:middle; }
+  .label { font-size:14px; font-weight:600; white-space:nowrap; }
+  .label small { display:block; font-weight:400; color:var(--ink-3); font-size:12px; }
+  .row { display:flex; gap:40px; flex-wrap:wrap; align-items:flex-start; }
+  .card { text-align:center; font-size:13px; color:var(--ink-2); }
+  .card svg { display:block; margin:0 auto 8px; }
+  canvas.px { width:128px; height:128px; image-rendering:pixelated; display:block; }
+  /* 浏览器标签页示意 */
+  .tabbar { display:flex; align-items:flex-end; gap:2px; padding:8px 8px 0; border-radius:10px 10px 0 0; width:520px; }
+  .tab { display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:8px 8px 0 0; font-size:12px; width:200px; white-space:nowrap; overflow:hidden; }
+  .tab.other { opacity:.55; }
+  .light .tabbar { background:#dfe1e5; } .light .tab.on { background:#fff; color:#1f1f1f; } .light .tab.other { color:#1f1f1f; }
+  .dark .tabbar { background:#1f1f1f; } .dark .tab.on { background:#35363a; color:#e8eaed; } .dark .tab.other { color:#e8eaed; }
+  /* 页头示意 */
+  .header { display:flex; align-items:center; gap:10px; padding:14px 20px; width:520px; border-radius:10px; font-size:16px; }
+  .header strong { font-weight:700; } .header span { font-size:13px; }
+  .light .header { background:#fff; border:1px solid var(--rule); color:#1a1a1a; } .light .header span { color:#626863; }
+  .dark .header { background:#121212; border:1px solid #393b3a; color:#f5f5f5; } .dark .header span { color:#a5a9a7; }
+  .ctx { display:flex; flex-direction:column; gap:10px; }
+  .vima { height:56px; display:block; }
+  .card svg text { paint-order:stroke; stroke:#1a1a1a; stroke-width:0.7; }
+</style>
+</head>
+<body>
+<h1>站标草图：K 版（推荐）与 R 版</h1>
+<p class="lead">按 <code>docs/站标设计稿_20261218.md</code> 第二稿的坐标画，用于审核方向，不是终稿。绿点＝线路终点站（时间轴上的「今天」）。</p>
+
+<!-- 图形定义：大版带站点描边，小版加粗无描边 -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="k-lg" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#1a1a1a"/>
+      <path d="M22 15V47M38 15L22 31L38 47" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="38" cy="47" r="9" fill="#1a1a1a"/>
+      <circle cx="38" cy="47" r="6.5" fill="#4ade80"/>
+    </symbol>
+    <symbol id="k-md" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#1a1a1a"/>
+      <path d="M22 15V47M38 15L22 31L38 47" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="38" cy="47" r="6.5" fill="#4ade80"/>
+    </symbol>
+    <symbol id="k-sm" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#1a1a1a"/>
+      <path d="M22 15V47M38 15L22 31L38 47" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="38" cy="47" r="7" fill="#4ade80"/>
+    </symbol>
+    <symbol id="r-lg" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#1a1a1a"/>
+      <path d="M20 47V15H31A9 9 0 0 1 31 33H20M28 33L42 47" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="42" cy="47" r="9" fill="#1a1a1a"/>
+      <circle cx="42" cy="47" r="6.5" fill="#4ade80"/>
+    </symbol>
+    <symbol id="r-md" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#1a1a1a"/>
+      <path d="M20 47V15H31A9 9 0 0 1 31 33H20M28 33L42 47" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="42" cy="47" r="6.5" fill="#4ade80"/>
+    </symbol>
+    <symbol id="r-sm" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="14" fill="#1a1a1a"/>
+      <path d="M20 47V15H31A9 9 0 0 1 31 33H20M28 33L42 47" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="42" cy="47" r="7" fill="#4ade80"/>
+    </symbol>
+    <!-- 现有图标（public/favicon.svg 原样，48 网格） -->
+    <symbol id="old" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="12" fill="#1a1a1a"/>
+      <path d="M9 34V16l8 9 8-9v18m0-8 10-10m-9 10 10 8" fill="none" stroke="white" stroke-width="3.4" stroke-linejoin="round"/>
+      <circle cx="37" cy="10" r="3" fill="#4ade80"/>
+    </symbol>
+    <!-- 构造图用的网格：每 4 格一条细线，中心十字 -->
+    <pattern id="grid" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M4 0H0V4" fill="none" stroke="#3a3d3b" stroke-width="0.15"/>
+    </pattern>
+  </defs>
+</svg>
+
+<h2>1. 构造图</h2>
+<p class="note">64×64 网格，细线每 4 格一条；虚线十字是画面中心；红色细框是「字母＋绿点」的整体外框，用来看是否居中；黄点是折线的关键坐标。</p>
+<div class="row">
+  <div class="card">
+    <svg width="320" height="320" viewBox="0 0 64 64">
+      <use href="#k-lg"/>
+      <rect width="64" height="64" rx="14" fill="url(#grid)"/>
+      <path d="M32 0V64M0 32H64" stroke="#888" stroke-width="0.2" stroke-dasharray="1 1"/>
+      <rect x="18.5" y="11.5" width="26" height="42" fill="none" stroke="#ff5a4f" stroke-width="0.25"/>
+      <g fill="#facc15"><circle cx="22" cy="15" r="0.8"/><circle cx="22" cy="47" r="0.8"/><circle cx="38" cy="15" r="0.8"/><circle cx="22" cy="31" r="0.8"/><circle cx="38" cy="47" r="0.8"/></g>
+      <g font-size="2.4" fill="#facc15" font-family="monospace"><text x="23.5" y="13">22,15</text><text x="39.5" y="13">38,15</text><text x="23.5" y="30">22,31</text><text x="23.5" y="51">22,47</text><text x="46" y="50">38,47</text></g>
+    </svg>
+    K 版：竖线＝主线，<code>&lt;</code> 形＝支线
+  </div>
+  <div class="card">
+    <svg width="320" height="320" viewBox="0 0 64 64">
+      <use href="#r-lg"/>
+      <rect width="64" height="64" rx="14" fill="url(#grid)"/>
+      <path d="M32 0V64M0 32H64" stroke="#888" stroke-width="0.2" stroke-dasharray="1 1"/>
+      <rect x="16.5" y="11.5" width="32" height="42" fill="none" stroke="#ff5a4f" stroke-width="0.25"/>
+      <g fill="#facc15"><circle cx="20" cy="47" r="0.8"/><circle cx="20" cy="15" r="0.8"/><circle cx="31" cy="15" r="0.8"/><circle cx="31" cy="33" r="0.8"/><circle cx="20" cy="33" r="0.8"/><circle cx="28" cy="33" r="0.8"/><circle cx="42" cy="47" r="0.8"/><circle cx="31" cy="24" r="0.6" fill="#60a5fa"/></g>
+      <g font-size="2.4" fill="#facc15" font-family="monospace"><text x="21.5" y="13">20,15</text><text x="32" y="13">31,15</text><text x="9" y="36">20,33</text><text x="27" y="37">28,33</text><text x="9" y="50">20,47</text><text x="49.5" y="50">42,47</text><text x="32.5" y="25" fill="#60a5fa">圆心 31,24</text></g>
+    </svg>
+    R 版：竖笔＋圈＝主线，右下腿＝支线
+  </div>
+</div>
+
+<h2>2. 各尺寸</h2>
+<p class="note">128/64px 用大版（带站点描边），32px 用中版（无描边），16px 用小版（线宽 8、绿点半径 7）。最右一列是 16px 实际像素放大 8 倍，看小尺寸会不会糊。</p>
+<table>
+  <tr><th></th><th>128px</th><th>64px</th><th>32px</th><th>16px</th><th>16px 像素放大</th></tr>
+  <tr>
+    <td class="label">K 版<small>推荐</small></td>
+    <td><svg width="128" height="128"><use href="#k-lg"/></svg></td>
+    <td><svg width="64" height="64"><use href="#k-lg"/></svg></td>
+    <td><svg width="32" height="32"><use href="#k-md"/></svg></td>
+    <td><svg width="16" height="16"><use href="#k-sm"/></svg></td>
+    <td><canvas class="px" data-src="k-sm" width="16" height="16"></canvas></td>
+  </tr>
+  <tr>
+    <td class="label">R 版</td>
+    <td><svg width="128" height="128"><use href="#r-lg"/></svg></td>
+    <td><svg width="64" height="64"><use href="#r-lg"/></svg></td>
+    <td><svg width="32" height="32"><use href="#r-md"/></svg></td>
+    <td><svg width="16" height="16"><use href="#r-sm"/></svg></td>
+    <td><canvas class="px" data-src="r-sm" width="16" height="16"></canvas></td>
+  </tr>
+  <tr>
+    <td class="label">现有图标<small>对照</small></td>
+    <td><svg width="128" height="128"><use href="#old"/></svg></td>
+    <td><svg width="64" height="64"><use href="#old"/></svg></td>
+    <td><svg width="32" height="32"><use href="#old"/></svg></td>
+    <td><svg width="16" height="16"><use href="#old"/></svg></td>
+    <td><canvas class="px" data-src="old" width="16" height="16"></canvas></td>
+  </tr>
+</table>
+
+<h2>3. 放进使用场景</h2>
+<p class="note">浏览器标签页（16px）和网站页头（32px，旁边是现有的「任孟锴 · 一人公司」），浅色与深色各一份。</p>
+<div class="row">
+  <div class="ctx light">
+    <div class="tabbar">
+      <div class="tab on"><svg width="16" height="16"><use href="#k-sm"/></svg>任孟锴的个人网站</div>
+      <div class="tab other"><svg width="16" height="16"><use href="#r-sm"/></svg>任孟锴的个人网站</div>
+    </div>
+    <div class="header"><svg width="32" height="32"><use href="#k-md"/></svg><strong>任孟锴</strong><span>一人公司</span></div>
+    <div class="header"><svg width="32" height="32"><use href="#r-md"/></svg><strong>任孟锴</strong><span>一人公司</span></div>
+  </div>
+  <div class="ctx dark">
+    <div class="tabbar">
+      <div class="tab on"><svg width="16" height="16"><use href="#k-sm"/></svg>任孟锴的个人网站</div>
+      <div class="tab other"><svg width="16" height="16"><use href="#r-sm"/></svg>任孟锴的个人网站</div>
+    </div>
+    <div class="header"><svg width="32" height="32"><use href="#k-md"/></svg><strong>任孟锴</strong><span>一人公司</span></div>
+    <div class="header"><svg width="32" height="32"><use href="#r-md"/></svg><strong>任孟锴</strong><span>一人公司</span></div>
+  </div>
+</div>
+<p class="note">每组上面一个页头是 K 版，下面一个是 R 版；标签栏左边的标签是 K 版，右边是 R 版。</p>
+
+<h2>4. 和纬蚂公司 logo 并排</h2>
+<p class="note">看会不会被误认成同一个标。</p>
+<div class="row" style="align-items:center">
+  <svg width="64" height="64"><use href="#k-lg"/></svg>
+  <svg width="64" height="64"><use href="#r-lg"/></svg>
+  <img class="vima" src="../public/images/vima-logo.png" alt="纬蚂科技 logo">
+</div>
+
+<script>
+  // 把 16px 小版真正画进 16×16 画布，再用像素化放大，模拟标签页里的实际像素
+  document.querySelectorAll('canvas.px').forEach(function (c) {
+    var sym = document.getElementById(c.dataset.src);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="' + sym.getAttribute('viewBox') + '">' + sym.innerHTML + '</svg>';
+    var img = new Image();
+    img.onload = function () { c.getContext('2d').drawImage(img, 0, 0, 16, 16); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+</script>
+</body>
+</html>

@@ -52,7 +52,9 @@ const jsonLd = schema && JSON.stringify({ '@context': 'https://schema.org', ...s
     <meta name="twitter:description" content={summary} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" sizes="16x16 32x32 48x48" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="canonical" href={canonicalURL} />
     <link rel="alternate" type="application/rss+xml" title={t('任孟锴的开发手记', 'Mengkai Ren · Dev notes')} href="/rss.xml" />
 

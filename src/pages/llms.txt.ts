@@ -19,6 +19,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## 页面',
     '',
+    `- [服务与价格](${abs('/services')})：三类合作的适合对象、交付内容、周期和起步价`,
     `- [关于](${abs('/about')})：个人经历与能力`,
     `- [项目](${abs('/projects')})：按行业浏览开发案例、工具和研究原型`,
     ...cases.map((c) => `- [${c.name}](${abs(`/projects/${c.id}`)})：${one(c.subtitle)}`),

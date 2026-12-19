@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **接手运维先读 `docs/网站运维手册.md`**（2026-12-18 按代码与服务器实况核对：部署、发文章、服务器、排障、铁律）。本文件下面的架构描述部分已过期（实际为 SSR + Node 适配器、Inter 字体、手动深色切换），以手册和代码为准。
+
 ## Development Commands
 
 ### Primary Development

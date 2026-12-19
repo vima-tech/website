@@ -7,11 +7,11 @@ import { projectsFor } from '../../data/projects';
 import { fetchSanity, projectBySlugQuery } from '../../lib/sanity';
 
 const { t, en } = Astro.locals;
-const { cases } = projectsFor(en);
+const { cases, stories } = projectsFor(en);
 export const prerender = false;
 
 const { slug } = Astro.params;
-const featured = cases.find((entry) => entry.id === slug);
+const featured = cases.find((entry) => entry.id === slug) ?? stories.find((entry) => entry.id === slug);
 const project = featured ? null : await fetchSanity<any>(projectBySlugQuery, { slug });
 if (!featured && !project) Astro.response.status = 404;
 

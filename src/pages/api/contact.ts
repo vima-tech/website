@@ -1,10 +1,33 @@
 import type { APIRoute } from 'astro';
+import { adminOk } from '../../lib/admin';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
 
 // 检测是否在 Deno 环境中
 const isDeno = typeof (globalThis as any).Deno !== 'undefined';
 
-// 开发环境内存存储
+// Node 环境：内存 + JSON 文件落盘，进程重启或发版后留言不丢。
+// 文件放在部署目录之外（rsync --delete 不会删到），可用 CONTACT_STORE_FILE 指定。
+const storeFile = process.env.CONTACT_STORE_FILE || join(homedir(), '.website-data', 'contacts.json');
 const memoryStore: Map<string, unknown> = new Map();
+if (!isDeno) {
+  try {
+    for (const [k, v] of Object.entries(JSON.parse(readFileSync(storeFile, 'utf8')))) memoryStore.set(k, v);
+  } catch { /* 首次运行还没有文件 */ }
+}
+function persist() {
+  if (isDeno) return;
+  const saved = Object.fromEntries([...memoryStore].filter(([k]) => k.startsWith('["contacts')));
+  mkdirSync(dirname(storeFile), { recursive: true });
+  writeFileSync(storeFile, JSON.stringify(saved), { mode: 0o600 });
+}
+
+// 管理接口鉴权见 src/lib/admin.ts：请求头 x-admin-password 或后台登录 cookie，未设置 ADMIN_PASSWORD 时一律拒绝
+const forbidden = () => new Response(JSON.stringify({ success: false, message: '无权限' }), {
+  status: 403,
+  headers: { 'Content-Type': 'application/json' },
+});
 
 // ============ 速率限制配置 ============
 const RATE_LIMIT = {
@@ -35,6 +58,7 @@ async function getKvStore() {
   return {
     async set(key: unknown[], value: unknown) {
       memoryStore.set(JSON.stringify(key), value);
+      persist();
     },
     async get(key: unknown[]) {
       const value = memoryStore.get(JSON.stringify(key));
@@ -42,6 +66,7 @@ async function getKvStore() {
     },
     async delete(key: unknown[]) {
       memoryStore.delete(JSON.stringify(key));
+      persist();
     },
     list(options: { prefix: unknown[] }) {
       const prefix = JSON.stringify(options.prefix);
@@ -177,7 +202,14 @@ interface ContactFormData {
   email: string;
   subject: string;
   message: string;
+  company?: string;
+  budget?: string;
+  timeline?: string;
+  phone?: string;
 }
+
+// 选填字段：去空白、限长，空值不存
+const optional = (v: unknown, max: number) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
 
 // 验证结果类型
 interface ValidationResult {
@@ -275,7 +307,11 @@ export const POST: APIRoute = async ({ request, locals: { t } }) => {
       name: body.name.trim(),
       email: body.email.trim().toLowerCase(),
       subject: body.subject,
-      message: body.message.trim()
+      message: body.message.trim(),
+      company: optional(body.company, 100),
+      budget: optional(body.budget, 30),
+      timeline: optional(body.timeline, 30),
+      phone: optional(body.phone, 30),
     };
 
     // 存储到 Deno KV
@@ -303,7 +339,7 @@ export const POST: APIRoute = async ({ request, locals: { t } }) => {
 
     return new Response(JSON.stringify({
       success: true,
-      message: t("消息发送成功，我们会尽快回复您！", "Thanks for your message. I’ll reply soon."),
+      message: t("已收到，工作日 24 小时内回复。", "Got it. I’ll reply within one working day."),
       id
     }), {
       status: 200,
@@ -324,7 +360,8 @@ export const POST: APIRoute = async ({ request, locals: { t } }) => {
 };
 
 // 可选：GET 方法用于获取联系消息列表（管理用途）
-export const GET: APIRoute = async ({ url }) => {
+export const GET: APIRoute = async ({ url, request, cookies }) => {
+  if (!adminOk(request, cookies)) return forbidden();
   try {
     const kv = await getKvStore();
     const messages: unknown[] = [];
@@ -374,7 +411,8 @@ export const GET: APIRoute = async ({ url }) => {
 };
 
 // PATCH 方法用于更新消息状态
-export const PATCH: APIRoute = async ({ request }) => {
+export const PATCH: APIRoute = async ({ request, cookies }) => {
+  if (!adminOk(request, cookies)) return forbidden();
   try {
     const body = await request.json();
     const { id, action } = body;

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { cases } from '../data/projects';
+import { cases, stories } from '../data/projects';
 import { fetchSanity } from '../lib/sanity';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -17,8 +17,8 @@ export const GET: APIRoute = async ({ site }) => {
 
   const lastmod = new Map(posts.map((p) => [`/blog/${encodeURIComponent(p.slug)}`, p.mod?.slice(0, 10)]));
   const paths = [
-    '/', '/about', '/projects', '/blog', '/contact',
-    ...cases.map(({ id }) => `/projects/${id}`),
+    '/', '/services', '/about', '/projects', '/blog', '/contact',
+    ...[...cases, ...stories].map(({ id }) => `/projects/${id}`),
     ...lastmod.keys(),
   ];
   const urls = [...new Set(paths)].map((path) => {

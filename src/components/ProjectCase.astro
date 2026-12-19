@@ -1,19 +1,25 @@
 ---
-import type { cases } from '../data/projects';
+import type { cases, stories } from '../data/projects';
 import { personSchema } from '../lib/site';
 import Layout from '../layouts/Layout.astro';
 import ContactCta from './ContactCta.astro';
 import { projectsFor } from '../data/projects';
 
 interface Props {
-  project: (typeof cases)[number];
+  project: (typeof cases)[number] | (typeof stories)[number];
 }
 
 const { t, en } = Astro.locals;
 const { project } = Astro.props;
-const { cases } = projectsFor(en);
-const next = cases[(cases.findIndex((entry) => entry.id === project.id) + 1) % cases.length];
+const { cases, stories } = projectsFor(en);
+// 精选案例在精选里轮换，行业项目在行业项目里轮换
+const group: { id: string; name: string; subtitle: string }[] = cases.some((c) => c.id === project.id) ? cases : stories;
+const next = group[(group.findIndex((entry) => entry.id === project.id) + 1) % group.length];
+const href = 'href' in project ? project.href : undefined;
+const hasIllustration = ['factory', 'medatlas', 'autoforge'].includes(project.id);
 const isMedAtlas = project.id === 'medatlas';
+type Extra = { facts?: { k: string; v: string }[]; results?: { n: string; label: string }[]; shot?: { src: string; alt: string } };
+const { facts = [], results = [], shot } = project as typeof project & Extra;
 const title = `${project.name} · ${project.subtitle}`;
 const schema = {
   '@type': 'Article',
@@ -27,41 +33,59 @@ const schema = {
 
 <Layout title={`${title} · ${t('任孟锴', 'Mengkai Ren')}`} description={project.summary} type="article"
   image={isMedAtlas ? '/images/medatlas-followup-7064a9ac.png' : undefined} schema={schema}>
-  <link slot="head" rel="preload" as="image" href="/images/portfolio.webp" fetchpriority="high" />
+  {hasIllustration && <link slot="head" rel="preload" as="image" href="/images/portfolio.webp" fetchpriority="high" />}
   <article class="wrap case-page py-10 md:py-16">
     <a class="text-link" href="/projects">{t("← 全部项目", "← All projects")}</a>
-    <header class="case-intro">
+    <header class:list={['case-intro', { solo: !hasIllustration }]}>
       <div>
         <h1 class="h1">{project.name}</h1>
         <p class="subtitle">{project.subtitle}</p>
         <p class="lead">{project.summary}</p>
         <div class="case-actions">
-          <a href={project.href} class="pill">{t(`访问 ${project.name} 官网`, 'Visit website')} <span class="arrow arrow-out" aria-hidden="true">↗</span></a>
+          {href && <a href={href} class="pill">{t(`访问 ${project.name} 官网`, 'Visit website')} <span class="arrow arrow-out" aria-hidden="true">↗</span></a>}
           <a href="/about" class="text-link">{t("作者 任孟锴", "By Mengkai Ren")}</a>
         </div>
       </div>
-      <div class:list={['illustration', project.id]} aria-hidden="true"></div>
+      {hasIllustration && <div class:list={['illustration', project.id]} aria-hidden="true"></div>}
     </header>
+    {(facts.length > 0 || results.length > 0) && (
+      <div class="case-facts">
+        {results.length > 0 && (
+          <ul class="results">
+            {results.map((r) => <li><strong>{r.n}</strong><span>{r.label}</span></li>)}
+          </ul>
+        )}
+        <dl>
+          {facts.map((f) => <div><dt>{f.k}</dt><dd>{f.v}</dd></div>)}
+        </dl>
+      </div>
+    )}
     <div class="case-body">
       {project.sections.map(({ title, text }, index) => (
         <section>
           <h2 class="h2">{title}</h2>
           <p>{text}</p>
-          {isMedAtlas && index === 1 && (
+          {isMedAtlas && index === 2 && (
             <figure>
-              <img src="/images/medatlas-followup-7064a9ac.png" width="1440" height="900" loading="lazy"
+              <img src="/images/medatlas-followup-7064a9ac.webp" width="1440" height="900" loading="lazy"
                 alt={t("MedAtlas 随访工作台，显示今日任务、通话记录和问卷异常", "MedAtlas dashboard showing follow-up tasks, calls and flagged responses")} />
               <figcaption>{t("MedAtlas 随访工作台，画面使用演示数据。", "MedAtlas follow-up dashboard with sample data.")}</figcaption>
             </figure>
           )}
+          {shot && index === 1 && (
+            <figure>
+              <img src={shot.src} width="1440" height="900" loading="lazy" alt={shot.alt} />
+              <figcaption>{shot.alt}</figcaption>
+            </figure>
+          )}
         </section>
       ))}
-      <section>
+      {project.links.length > 0 && <section>
         <h2 class="h2">{t("相关资料", "Further reading")}</h2>
         <ul>
           {project.links.map(({ name, href }) => <li><a class="ink-link" href={href}>{name}</a></li>)}
         </ul>
-      </section>
+      </section>}
       <ContactCta title={t('有类似需求？聊聊', 'Working on something similar?')}
         text={t('说说现在谁在用、怎么做、哪一步最费时间，我们从一次实际操作开始梳理。', 'Tell me who does the work, how it is done today and where time is lost. We can start from one real task.')} />
       <a class="next-case" href={`/projects/${next.id}`}>
@@ -73,7 +97,6 @@ const schema = {
 </Layout>
 
 <style>
-  .case-page { max-width: 1080px; }
   .case-intro {
     display: grid;
     align-items: center;
@@ -82,10 +105,20 @@ const schema = {
     border-bottom: 1px solid var(--rule);
   }
   .subtitle { margin-top: 14px; font-size: clamp(20px, 2.5vw, 27px); font-weight: 700; }
-  .lead { margin-top: 12px; font-size: 18px; }
+  .lead { max-width: 34em; margin-top: 12px; font-size: 18px; }
   .case-actions { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-top: 24px; }
   .illustration { width: min(70%, 300px); justify-self: center; }
-  .case-body { max-width: 740px; color: var(--ink-2); font-size: 18px; line-height: 1.85; }
+  .case-facts { display: grid; gap: 24px; padding-block: 28px; border-bottom: 1px solid var(--rule); }
+  .results { display: flex; flex-wrap: wrap; gap: 16px 48px; }
+  .results li { display: flex; flex-direction: column; }
+  .results strong { font-size: clamp(34px, 4vw, 48px); font-weight: 700; line-height: 1.1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .results span { margin-top: 4px; font-size: 14px; color: var(--ink-3); }
+  .case-facts dl { display: grid; gap: 10px; }
+  .case-facts dl div { display: grid; grid-template-columns: 4.5em 1fr; gap: 16px; font-size: 15px; line-height: 1.7; }
+  .case-facts dt { font-weight: 700; }
+  .case-facts dd { color: var(--ink-2); }
+  :global(html[lang="en"]) .case-facts dl div { grid-template-columns: 6em 1fr; }
+  .case-body { max-width: 46em; color: var(--ink-2); font-size: 18px; line-height: 1.85; }
   .case-body section { padding: 32px 0; border-bottom: 1px solid var(--rule); }
   .case-body section:last-child { border: 0; padding-bottom: 0; }
   .case-body h2 { color: var(--ink); font-size: clamp(22px, 2.5vw, 28px); margin-bottom: 12px; }
@@ -99,6 +132,19 @@ const schema = {
   figcaption { font-size: 13px; margin-top: 8px; color: var(--ink-3); }
   @media (min-width: 768px) {
     .case-intro { grid-template-columns: 1.5fr 1fr; gap: 48px; }
+    .case-intro.solo { grid-template-columns: minmax(0, 46em); }
+    .case-facts { grid-template-columns: auto 1fr; align-items: center; gap: 56px; }
     .illustration { width: 100%; }
+  }
+  @media (min-width: 960px) {
+    /* 与服务页、关于页同一套分栏：左栏小标题，右栏正文与配图。 */
+    .case-intro { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .case-facts { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+    .case-facts dl { grid-column: 2; }
+    .case-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 48px; max-width: none; }
+    .case-body section { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding-block: 40px; }
+    .case-body section > :not(h2) { grid-column: 2; }
+    .case-body h2 { grid-row: 1 / span 3; margin-bottom: 0; line-height: 1.35; }
+    .case-body > :global(.contact-cta), .next-case { grid-column: 2; }
   }
 </style>

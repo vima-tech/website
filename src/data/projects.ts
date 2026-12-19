@@ -12,14 +12,30 @@ function catalog(t: ReturnType<typeof translator>) {
       href: 'https://hebeigongchang.cn/',
       summary: t("按产品、产业带和区县查找河北源头工厂，直接联系厂家洽谈采购。", "Buyers can search by product, industrial cluster or county and contact manufacturers in Hebei directly."),
       detail: t("采购商搜索“丝网”，就能找到安平丝网产业带，按主营产品筛选工厂，再向选中的企业发出采购需求。工厂可以自己维护产品和联系方式。", "Search for wire mesh to find the Anping cluster, compare what local factories make and send a request to selected suppliers. Each factory can update its own product listings and contact details."),
+      facts: [
+        { k: t("谁在用", "Users"), v: t("找货源的采购商，以及河北的生产企业", "Buyers looking for suppliers, and manufacturers in Hebei") },
+        { k: t("周期", "Timeline"), v: t("2026 年 9 月立项，10 月启用正式域名，之后持续迭代", "Started September 2026, launched on its own domain in October, updated since") },
+        { k: t("技术栈", "Stack"), v: 'React 19 · Node 24 · SQLite · Python' },
+        { k: t("现状", "Status"), v: t("已上线，名录免费开放", "Live and free to browse") },
+      ],
+      results: [
+        { n: '15,090', label: t("家企业收录", "companies listed") },
+        { n: '167', label: t("个区县", "counties and districts") },
+        { n: '497', label: t("条区县产业记录", "county industry records") },
+      ],
+      shot: { src: '/images/factory-directory.webp', alt: t("河北工厂网的安平丝网产业档案：产业概况、产值来源和本地工厂入口", "The Anping wire mesh cluster page on the Hebei Factory Directory: overview, output with sources and a link to local factories") },
       sections: [
+        {
+          title: t("原来的问题", "The problem"),
+          text: t("采购清单上写着“丝网”“法兰”，采购商知道要买什么，却不知道河北哪个县在做、当地有哪些厂。搜索引擎里多是贸易商和广告，厂家自己的信息分散、过时，想直接找到源头工厂很费时间。", "A shopping list says “wire mesh” or “flanges”. Buyers know what they need but not which county in Hebei makes it or which factories are there. Search results are full of traders and ads, and factory information is scattered and out of date."),
+        },
         {
           title: t("采购商怎么从产品找到厂家", "From a product name to a shortlist of factories"),
           text: t("采购商通常先知道要买什么，再了解哪些地方擅长生产这类产品。河北工厂网把产品、产业带、区县和企业关联起来。以丝网为例，采购商可以先看安平的产业分布，再打开企业条目比较主营产品，选中厂家后直接联系。", "Buyers usually know what they need before they know where to find it. I linked products, clusters, counties and companies. A buyer looking for wire mesh can explore Anping, compare local manufacturers and contact a supplier directly."),
         },
         {
           title: t("我怎么整理产业资料", "How I organized the directory"),
-          text: t("立项时，我按河北 167 个区县梳理了 495 条区县产业记录。产品和产业资料用于建立检索入口，企业资料则单独维护。网站公开说明资料来源和核实程度，也提供企业入驻和自助维护入口，方便厂家更新主营产品和联系方式。", "I started with 495 industry records across 167 counties and districts in Hebei. Product and industry data drive the search. Companies maintain their profiles separately. The directory explains where the data came from and what has been verified."),
+          text: t("立项时，我按河北 167 个区县梳理区县产业，目前有 497 条记录。产品和产业资料用于建立检索入口，企业资料则单独维护。网站公开说明资料来源和核实程度，也提供企业入驻和自助维护入口，方便厂家更新主营产品和联系方式。", "I mapped industries across 167 counties and districts in Hebei; there are now 497 records. Product and industry data drive the search. Companies maintain their profiles separately. The directory explains where the data came from and what has been verified."),
         },
         {
           title: t("采购需求怎么送到厂家", "How requests reach suppliers"),
@@ -38,8 +54,22 @@ function catalog(t: ReturnType<typeof translator>) {
       subtitle: t("把医院专科流程接进现有工作站", "Connecting specialist workflows to existing hospital software"),
       href: medAtlasUrl,
       summary: t("面向医院科室的专业软件，覆盖处方审查、输血管理、临床营养和出院随访。", "Hospital software for prescription review, transfusion management, clinical nutrition and follow-up after discharge."),
-      detail: t("我和 HIS 厂商一起开发医院专科软件。以审方为例，医生开方后，药师可以在工作台核对用药问题，审核意见直接回到医生工作站。院内营养系统已上线，出院随访系统已在测试环境联调接口，并到医院现场测试设备。", "I work with hospital information system (HIS) vendors. When a doctor writes a prescription, a pharmacist can review it and send comments back to the same workstation. The inpatient nutrition system is live. We have tested the follow-up integration and tried the hardware on site."),
+      detail: t("我和 HIS 厂商一起开发医院专科软件。以审方为例，医生开方后，药师可以在工作台核对用药问题，审核意见直接回到医生工作站。审方、输血、随访、营养、绩效已在 5 个医院上线点交付。", "I work with hospital information system (HIS) vendors. When a doctor writes a prescription, a pharmacist can review it and send comments back to the same workstation. Prescription review, transfusion, follow-up, nutrition and performance modules are running at five hospital sites."),
+      facts: [
+        { k: t("谁在用", "Users"), v: t("医院药剂科、输血科、营养科、随访中心，以及合作的 HIS 厂商", "Hospital pharmacy, transfusion, nutrition and follow-up teams, and partner HIS vendors") },
+        { k: t("周期", "Timeline"), v: t("2026 年 8 月审方开工，10 月框架立项，11 月下旬起在医院陆续上线", "Prescription review started in August 2026, the framework in October, hospital launches from late November") },
+        { k: t("技术栈", "Stack"), v: 'Java 21 · Spring Boot · PostgreSQL · Vue 3' },
+        { k: t("现状", "Status"), v: t("部分产品已在医院上线，其余在联调和试点", "Some modules are live in hospitals; others are in integration or pilots") },
+      ],
+      results: [
+        { n: '5', label: t("个医院上线点", "hospital sites") },
+        { n: '7', label: t("个专科产品", "specialty modules") },
+      ],
       sections: [
+        {
+          title: t("原来的问题", "The problem"),
+          text: t("医院的 HIS 管住了挂号、医嘱和收费，药剂、输血、营养、随访这些专科工作却常常靠纸单、电话和 Excel。HIS 厂商人手有限，专科模块排不上期；单独买一套专科软件，又要重新对接一遍接口和账号。", "A hospital information system (HIS) handles registration, orders and billing, but pharmacy, transfusion, nutrition and follow-up work often still runs on paper, phone calls and spreadsheets. HIS vendors rarely have time for specialist modules, and separate products mean another round of integration and accounts."),
+        },
         {
           title: t("一张处方怎样在医生和药师之间流转", "How a prescription moves between a doctor and a pharmacist"),
           text: t("在医生工作站保存处方时，审方系统按本院配置的规则检查用药。需要人工处理的问题进入药师待审队列，药师结合处方信息核对后提交审核意见，结果回到医生工作站。接口联调时，要把发起审查、返回结果和人工复核串起来验证。", "When a doctor saves a prescription, the system checks it against the hospital’s rules. Flagged items go to a pharmacist for review. The decision returns to the doctor’s workstation. We test the request, response and manual review together."),
@@ -50,7 +80,7 @@ function catalog(t: ReturnType<typeof translator>) {
         },
         {
           title: t("院内交付需要验证什么", "Testing at the hospital"),
-          text: t("部署前先核对现有医院信息系统（HIS）的对接清单，再在测试环境走通关键流程。2026 年 11 月，随访系统先完成 HIS 测试环境接口联调，随后到医院测试随访硬件。", "Before deployment, we review the HIS integration checklist and run the main workflows in a test environment. In November 2026, we tested the follow-up interfaces there before taking the equipment to the hospital for on-site testing."),
+          text: t("部署前先核对现有医院信息系统（HIS）的对接清单，再在测试环境走通关键流程。内网医院用离线安装包，升级前先备份，每次交付都记进上线台账，出问题可以按台账回滚。2026 年 11 月下旬起，审方、输血、随访陆续在医院首次上线，12 月营养系统上线。", "Before deployment, we review the HIS integration checklist and run the main workflows in a test environment. Private-network hospitals get an offline installer; every upgrade starts with a backup and is logged so it can be rolled back. From late November 2026, prescription review, transfusion and follow-up went live at hospitals, followed by nutrition in December."),
         },
       ],
       links: [
@@ -65,6 +95,11 @@ function catalog(t: ReturnType<typeof translator>) {
       subtitle: t("让 AI 编码代理按需求交付可审查的代码", "From approved requirements to reviewable code"),
       href: 'https://auto-forge.dev/',
       summary: t("开源的 AI 开发工具。编码代理负责实现和测试，开发者审核需求与代码。", "An open-source tool for AI development. Agents write and test code. Developers review requirements and changes."),
+      facts: [
+        { k: t("谁在用", "Users"), v: t("我自己的日常开发，源码公开，任何人可用", "My daily development; the source is public") },
+        { k: t("技术栈", "Stack"), v: 'Tauri · Rust · React · Git worktree' },
+        { k: t("现状", "Status"), v: t("已开源", "Open source") },
+      ],
       detail: t("我用 AutoForge 管理多个 AI 编码代理。确认需求和验收标准后，每个代理在独立的工作目录里修改代码、运行测试。我对照改动和测试结果，决定是否合并。", "I use AutoForge to manage several coding agents. Once I approve the requirements and acceptance criteria, each agent works and runs tests in its own directory. I compare the changes with the test results before deciding what to merge."),
       sections: [
         {
@@ -87,6 +122,82 @@ function catalog(t: ReturnType<typeof translator>) {
     },
   ];
 
+
+  // 行业探索：首页推荐的三个项目的详情页，不进精选案例
+  const stories = [
+    {
+      id: 'vigil',
+      status: '开发中',
+      name: 'Vigil Edge',
+      subtitle: t("钢厂运料机车的车载提醒", "Onboard alerts for steelworks locomotives"),
+      summary: t("装在钢厂运料机车上。司机在停止信号下起步、接近停止信号没减速、口令和信号对不上或犯困时，车上提醒他。车由司机自己开，软件只提醒、不碰刹车。", "Software on steelworks locomotives that alerts the driver when moving off at a stop signal, approaching one too fast, calling a signal that does not match, or showing signs of fatigue. The driver stays in control; the software never touches the brakes."),
+      facts: [
+        { k: t("谁在用", "Users"), v: t("机车司机；安全管理人员回看告警和视频", "Locomotive drivers; safety staff review alerts and video") },
+        { k: t("技术栈", "Stack"), v: 'Python 3.11 · SQLite · systemd' },
+        { k: t("现状", "Status"), v: t("车上软件闭环已在本地实现，相机、模型和现场标定待试点接入", "The onboard loop runs locally; cameras, models and calibration wait for a pilot") },
+      ],
+      results: [
+        { n: '95', label: t("项自动化测试", "automated tests") },
+        { n: '7', label: t("种受控提醒文案", "approved alert messages") },
+        { n: '8', label: t("条安全约束", "safety invariants") },
+      ],
+      sections: [
+        { title: t("原来的问题", "The problem"), text: t("机车上的视频只用来看和录，车上没有实时核对，也没有主动提醒，出了事只能翻录像。厂区是多股道、双向行驶，信号机样式不统一，振动大、粉尘多。", "Cab video was only watched and recorded. Nothing checked signals in real time or warned the driver, and incidents meant searching footage. The yard has many tracks, two-way traffic, mixed signal types, heavy vibration and dust.") },
+        { title: t("怎么提醒", "How the alerts work"), text: t("信号灯状态用多帧投票确认，再做四类判断：发车防护、行进中防冒进、口呼与信号冲突、疲劳分级。告警分三级，文案只能从白名单里选，同类提醒有冷却时间，每条提醒都留回执。", "Signal states are confirmed by voting across frames, then checked in four ways: departure protection, overrun prevention, call-versus-signal conflicts and fatigue levels. Alerts have three levels, use only approved wording, cool down between repeats and each one leaves a receipt.") },
+        { title: t("断网也能提醒，事后能回放", "Works offline, replays afterwards"), text: t("事件存在车上的本地库里，可以原样回放，也能打包成带校验值的事件包交给安全管理人员。网络断了，车上提醒照常工作。", "Events are stored locally on the train, can be replayed exactly and exported as checksummed packages for safety staff. Losing the network does not stop the onboard alerts.") },
+        { title: t("还差什么", "What is still missing"), text: t("现场相机驱动、识别模型、麦克风、灯位表和阈值，要在单机车试点时接入和标定。在这之前，不对外宣称识别准确率。", "Camera drivers, recognition models, microphones, the signal map and thresholds need to be connected and calibrated during a single-locomotive pilot. Until then I make no accuracy claims.") },
+      ],
+      links: [] as { name: string; href: string }[],
+    },
+    {
+      id: 'clearworks',
+      status: '开发中',
+      name: 'ClearWorks',
+      subtitle: t("电池回收厂的扫码报工与溯源账本", "Scan-based reporting and a traceable ledger for battery recycling"),
+      summary: t("工人用手机扫码报工，每个动作记成一条签名、只能追加的记录。事后能证明一批黑粉来自哪些电芯，也能给代工客户交数据包。", "Workers report each step by scanning with a phone, and every action becomes a signed, append-only record. The plant can prove which cells went into a batch of black mass and hand data packages to its customers."),
+      facts: [
+        { k: t("谁在用", "Users"), v: t("电池拆解厂的产线负责人、工人和质检", "Line managers, workers and quality staff at battery dismantling plants") },
+        { k: t("技术栈", "Stack"), v: 'Java 21 · Spring Boot · Rust · Vue 3 · PostgreSQL' },
+        { k: t("现状", "Status"), v: t("本地 Alpha 业务链跑通；时间戳服务、工序模板和防爆核对待现场确认", "The local alpha runs end to end; timestamping, process templates and explosion-safety checks await on-site confirmation") },
+      ],
+      results: [
+        { n: '88/88', label: t("契约测试通过", "contract tests passing") },
+        { n: '20', label: t("类业务事件", "event types") },
+        { n: '72/77', label: t("条上线标准达标", "launch criteria met") },
+      ],
+      sections: [
+        { title: t("原来的问题", "The problem"), text: t("来料杂，工艺路线经常切换；一个工序只有一台工控机，不灵活。产品下线要逐颗电芯扫码，市面上的轻量工单软件做不到；给电池厂代工，还要交电芯码和制程数据。", "Incoming material varies and process routes change often. Each step had a single industrial PC. Every cell must be scanned at the end of the line, which light work-order apps cannot handle, and contract work requires cell codes and process data.") },
+        { title: t("怎么报工", "How reporting works"), text: t("先扫工位码、再扫工牌码登录，批量报工时每个对象各记一条。业务链从到货登记、赋码、检测分级、放电、拆解、称重，一直到投料建账和质量平衡。", "Workers scan the station code, then their badge. Batch reports still create one record per item. The chain runs from receiving and labelling through testing, discharge, dismantling and weighing to material accounting and mass balance.") },
+        { title: t("账本为什么只追加", "Why the ledger is append-only"), text: t("厂内网关给每条记录签名，断网可以缓冲 72 小时以上；账本带时间戳锚定，可以用离线命令行验证。给客户的数据包是 zip 加签名清单，对方自己就能核对有没有被改过。", "A gateway in the plant signs every record and buffers at least 72 hours offline. The ledger is timestamp-anchored and can be verified with an offline command-line tool. Customer packages are a zip with a signed manifest, so recipients can check nothing was altered.") },
+        { title: t("还差什么", "What is still missing"), text: t("第三方时间戳服务需要开通，多产出批清单、防爆核对清单和全部工序模板，要到现场逐项核实。", "A third-party timestamp service still needs to be set up, and multi-output batches, the explosion-safety checklist and the full process templates must be confirmed on site.") },
+      ],
+      links: [] as { name: string; href: string }[],
+    },
+    {
+      id: 'fundtrace',
+      status: '已实现',
+      name: 'FundTrace',
+      subtitle: t("在本机运行的资金穿透审计", "Fund tracing that runs entirely offline"),
+      summary: t("把一个对象的支付宝、微信和各家银行流水在本机合并对账，画出资金流向，一层层追到取现或消费，每一笔都能回看原始凭证。数据不出网，判断风险不用 AI。", "Merges one subject’s Alipay, WeChat and bank statements on a local machine, maps where the money went layer by layer to cash withdrawals or spending, and links every transaction to its source document. Data never leaves the machine and risk rules do not use AI."),
+      facts: [
+        { k: t("谁在用", "Users"), v: t("审计事务所、司法会计鉴定机构的录入员、分析师和主审审计师", "Data entry staff, analysts and lead auditors at audit and forensic accounting firms") },
+        { k: t("技术栈", "Stack"), v: 'Rust · SolidJS · Python · PostgreSQL' },
+        { k: t("现状", "Status"), v: t("本地已实现，核心流程用 16 类样本验证", "Built and verified locally against 16 sample types") },
+      ],
+      results: [
+        { n: '16', label: t("类验收样本逐一比对一致", "sample types matched exactly") },
+        { n: '88', label: t("个后端测试", "backend tests") },
+        { n: '1 万+', label: t("条模拟流水压测", "simulated transactions in load tests") },
+      ],
+      sections: [
+        { title: t("原来的问题", "The problem"), text: t("流水来自 PDF、扫描件和 Excel，格式各不相同，现在靠人工对账，错一分就失真；层级一多，对手方组合成倍增长。结果要进司法程序，必须算得对、查得到出处；数据又敏感，不能上传，也不能交给云端 AI。", "Statements arrive as PDFs, scans and spreadsheets in different formats. Manual reconciliation breaks with a single cent of error, and counterparties multiply with every layer. Results go to court, so they must be correct and traceable, and the data is too sensitive to upload or send to a cloud AI.") },
+        { title: t("怎么对账", "How reconciliation works"), text: t("文本型 PDF、扫描件和 Excel 分三层解析，扫描件用本机 OCR。金额用余额勾稽和跨账户对账两道核对；明显重复的自动去重，疑似重复进人工复核队列；风险识别用确定的规则，不用 AI。", "Text PDFs, scans and spreadsheets are parsed separately, with on-device OCR for scans. Amounts are checked twice, by running balances and across accounts. Clear duplicates are removed, possible ones go to a review queue, and risk flags come from fixed rules rather than AI.") },
+        { title: t("每一步都能追溯", "Every step is traceable"), text: t("逐层穿透要过两道人工确认。所有操作记成带哈希链的只追加事件，可以撤销、可以重放；敏感字段加密存储。整套程序离线安装，在审计人员自己的电脑或内网里运行。", "Each layer of tracing passes two manual checkpoints. Every action is an append-only, hash-chained event that can be undone or replayed, and sensitive fields are encrypted. The software installs offline and runs on the auditors’ own machines or network.") },
+      ],
+      links: [] as { name: string; href: string }[],
+    },
+  ];
+
   type ProjectGroup = {
     id: string;
     title: string;
@@ -97,6 +208,7 @@ function catalog(t: ReturnType<typeof translator>) {
       status?: '已上线' | '已开源' | '已实现' | '开发中' | '研究与原型';
       summary: string;
       href?: string;
+      demos?: { name: string; href: string; qr: string }[];
     }[];
   };
 
@@ -158,6 +270,11 @@ function catalog(t: ReturnType<typeof translator>) {
           name: t("电池护照（DPP）系统", "Digital battery passport (DPP)"),
           status: '研究与原型',
           summary: t("围绕同一块电池的履历，分别制作公众、维修回收方与买家、主管机构三个演示页面，展示不同角色可以查阅的信息。", "Three demo pages show how the same battery’s history looks to the public, repairers and recyclers or buyers, and regulators."),
+          demos: [
+            { name: t("公众", "Public"), href: 'https://dpp.mengkai.ren/01/09506000134352/21/SB26030000417', qr: '/images/dpp/public.svg' },
+            { name: t("维修回收方与买家", "Repairer, recycler or buyer"), href: 'https://dpp.mengkai.ren/service', qr: '/images/dpp/service.svg' },
+            { name: t("主管机构", "Authority"), href: 'https://dpp.mengkai.ren/authority', qr: '/images/dpp/authority.svg' },
+          ],
         },
       ],
     },
@@ -262,6 +379,7 @@ function catalog(t: ReturnType<typeof translator>) {
           name: t("usesoon 海外站", "usesoon · International website"),
           status: '已上线',
           summary: t("向海外采购商介绍咖啡、茶包和食用油等领域的滤纸产品与应用。", "Introduces overseas buyers to filter papers for coffee, tea bags and cooking oil."),
+          href: 'https://usesoonfilter.com/',
         },
         {
           name: t("海南生态管理大屏", "Hainan environmental dashboard"),
@@ -271,12 +389,12 @@ function catalog(t: ReturnType<typeof translator>) {
       ],
     },
   ];
-  return { cases, projectGroups };
+  return { cases, stories, projectGroups };
 }
 
 const chinese = catalog(translator(false));
 const english = catalog(translator(true));
-export const { cases } = chinese;
+export const { cases, stories } = chinese;
 
 export function projectsFor(en: boolean) {
   return en ? english : chinese;

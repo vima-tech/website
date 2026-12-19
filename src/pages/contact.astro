@@ -5,27 +5,26 @@ const { t } = Astro.locals;
 const phoneNumber = import.meta.env.PUBLIC_PHONE_NUMBER || '15511199912';
 
 const ways = [
-  { label: t("邮箱", "Email"), value: 'renmengkai@gmail.com', href: 'mailto:renmengkai@gmail.com', color: '--line-factory' },
-  { label: t("电话/微信", "Phone / WeChat"), value: phoneNumber, href: `tel:${phoneNumber.replace(/\s/g, '')}`, color: '--line-uniform' },
-  { label: 'GitHub', value: 'renmengkai', href: 'https://github.com/renmengkai', color: '--line-medatlas' },
-  { label: t("地址", "Address"), value: t("河北省石家庄市长安区谈固大街", "Tangu Street, Chang’an District, Shijiazhuang, Hebei, China"), href: '', color: '--line-nutrition' },
+  { label: t("邮箱", "Email"), value: 'hi@mengkai.ren', href: 'mailto:hi@mengkai.ren' },
+  { label: t("电话/微信同号", "Phone / WeChat"), value: phoneNumber, href: `tel:${phoneNumber.replace(/\s/g, '')}` },
+  { label: 'GitHub', value: 'renmengkai', href: 'https://github.com/renmengkai' },
+  { label: t("地址", "Address"), value: t("河北省石家庄市长安区谈固大街", "Tangu Street, Chang’an District, Shijiazhuang, Hebei, China"), href: '' },
 ];
 ---
 
 <Layout title={t("联系我 · 任孟锴", "Contact · Mengkai Ren")} description={t("联系独立开发者、纬蚂科技创办人任孟锴，洽谈软件开发项目或交流技术问题。", "Contact Mengkai Ren, independent developer and founder of Vima Tech, about software projects or technical questions.")}>
   <section class="wrap grid gap-12 pb-16 pt-10 md:grid-cols-[1fr_1.2fr] md:gap-16 md:pb-24 md:pt-16">
-    <div>
+    <div class="contact-info">
       <h1 class="h1">{t("联系我", "Contact me")}</h1>
       <p class="lead mt-4 max-w-[26em]">
-        {t("欢迎用下面的手机号加我微信，或在工作时间给我打电话。也可以发邮件或留言。聊项目时，可以先说说谁会用这套软件、想解决什么问题。", "Add me on WeChat using the number below, call during business hours, or send an email or message. For a project, start with who will use the software and what they need to do.")}
+        {t("用下面的手机号加微信（电话同号），或发邮件、留言都可以，工作日 24 小时内回复。聊项目时，先说说谁会用这套软件、想解决什么问题；第一次沟通 30 分钟，免费。", "Add me on WeChat with the number below (same number for calls), email or leave a message. I reply within one working day. For a project, start with who will use the software and what they need to do. The first 30-minute call is free.")}
       </p>
 
       <ul class="mt-10 border-t-2 border-ink">
         {
           ways.map((w) => (
-            <li class="way" style={`--c:var(${w.color})`}>
-              <span class="way-dot" aria-hidden="true" />
-              <span class="meta font-bold">{w.label}</span>
+            <li class="way">
+              <span class="way-label">{w.label}</span>
               {w.href ? (
                 <a
                   href={w.href}
@@ -45,21 +44,24 @@ const ways = [
     </div>
 
     <form id="contact-form" class="form" novalidate>
-      <h2 class="h3">{t("留言", "Leave a message")}</h2>
+      <div>
+        <h2 class="h3">{t("留言", "Leave a message")}</h2>
+        <p class="req-note"><span class="req" aria-hidden="true">*</span>{t("为必填，其余可不填", " Required. Everything else is optional.")}</p>
+      </div>
       <div class="grid gap-5 sm:grid-cols-2">
         <div>
-          <label for="name" class="label">{t("称呼", "Name")}</label>
-          <input id="name" name="name" type="text" class="field" autocomplete="name" maxlength="50" />
+          <label for="name" class="label">{t("称呼", "Name")}<span class="req" aria-hidden="true">*</span></label>
+          <input id="name" name="name" type="text" class="field" required aria-required="true" autocomplete="name" maxlength="50" />
           <p id="name-error" class="err hidden" role="alert"></p>
         </div>
         <div>
-          <label for="email" class="label">{t("邮箱", "Email")}</label>
-          <input id="email" name="email" type="email" class="field" autocomplete="email" />
+          <label for="email" class="label">{t("邮箱", "Email")}<span class="req" aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" class="field" required aria-required="true" autocomplete="email" />
           <p id="email-error" class="err hidden" role="alert"></p>
         </div>
       </div>
       <div>
-        <label for="subject" class="label">{t("联系事由", "Subject")}</label>
+        <label for="subject" class="label">{t("联系事由", "Subject")}<span class="req" aria-hidden="true">*</span></label>
         <select id="subject" name="subject" class="field" required>
           <option value="" selected disabled hidden>{t("请选择", "Select a subject")}</option>
           <option value="project">{t("项目合作", "Project inquiry")}</option>
@@ -71,13 +73,45 @@ const ways = [
       </div>
       <div>
         <div class="flex items-baseline justify-between">
-          <label for="message" class="label">{t("内容", "Message")}</label>
+          <label for="message" class="label">{t("内容", "Message")}<span class="req" aria-hidden="true">*</span></label>
           <span id="char-count" class="meta num">0/2000</span>
         </div>
-        <textarea id="message" name="message" rows="7" class="field resize-y" placeholder={t("请简述合作方向、项目需求或希望交流的问题", "Tell me about your project or question.")}
+        <textarea id="message" name="message" required aria-required="true" rows="7" class="field resize-y" placeholder={t("请简述合作方向、项目需求或希望交流的问题", "Tell me about your project or question.")}
         ></textarea>
         <p id="message-error" class="err hidden" role="alert"></p>
       </div>
+      <fieldset class="optional">
+        <legend class="label">{t("选填，方便我提前准备", "Optional, helps me prepare")}</legend>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="company" class="label">{t("公司或单位", "Company")}</label>
+            <input id="company" name="company" type="text" class="field" autocomplete="organization" maxlength="100" />
+          </div>
+          <div>
+            <label for="phone" class="label">{t("电话", "Phone")}</label>
+            <input id="phone" name="phone" type="tel" class="field" autocomplete="tel" maxlength="30" />
+          </div>
+          <div>
+            <label for="budget" class="label">{t("预算区间", "Budget")}</label>
+            <select id="budget" name="budget" class="field">
+              <option value="">{t("还没想好", "Not sure yet")}</option>
+              <option value="2 万以内">{t("2 万以内", "Under ¥20k")}</option>
+              <option value="2–5 万">{t("2–5 万", "¥20k–50k")}</option>
+              <option value="5–10 万">{t("5–10 万", "¥50k–100k")}</option>
+              <option value="10 万以上">{t("10 万以上", "Over ¥100k")}</option>
+            </select>
+          </div>
+          <div>
+            <label for="timeline" class="label">{t("期望上线时间", "Target launch")}</label>
+            <select id="timeline" name="timeline" class="field">
+              <option value="">{t("不急", "No rush")}</option>
+              <option value="1 个月内">{t("1 个月内", "Within a month")}</option>
+              <option value="1–3 个月">{t("1–3 个月", "1–3 months")}</option>
+              <option value="3 个月以上">{t("3 个月以上", "Over 3 months")}</option>
+            </select>
+          </div>
+        </div>
+      </fieldset>
       <div class="flex flex-wrap items-center gap-4">
         <button id="submit-btn" type="submit" class="pill">
           <span id="btn-text">{t("发送留言", "Send message")}</span>
@@ -91,29 +125,28 @@ const ways = [
 <style>
   .way {
     display: grid;
-    grid-template-columns: 14px 64px 1fr;
+    grid-template-columns: 7.5em 1fr;
     align-items: baseline;
-    gap: 12px;
+    gap: 4px 16px;
     padding: 16px 0;
     border-bottom: 1px solid var(--rule);
   }
 
-  :global(html[lang="en"]) .way { grid-template-columns: 14px 112px 1fr; }
+  .way-label { font-size: 14px; color: var(--ink-3); }
+
+  :global(html[lang="en"]) .way { grid-template-columns: 9em 1fr; }
   @media (max-width: 480px) {
-    :global(html[lang="en"]) .way { grid-template-columns: 14px 1fr; gap: 4px 12px; }
-    :global(html[lang="en"]) .way-value { grid-column: 2; }
+    .way, :global(html[lang="en"]) .way { grid-template-columns: 1fr; }
   }
 
-  .way-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--c);
-    align-self: center;
+  /* 表单比左栏长得多，桌面端让联系方式跟着滚动停在视野里。 */
+  @media (min-width: 768px) {
+    .contact-info { position: sticky; top: 104px; align-self: start; }
   }
 
   .way-value {
     justify-self: start;
+    font-size: 17px;
     font-weight: 700;
     overflow-wrap: anywhere;
   }
@@ -142,6 +175,11 @@ const ways = [
     font-weight: 700;
   }
 
+  .req { margin-left: 3px; color: var(--error); font-weight: 700; }
+  .req-note { margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+  .req-note .req { margin: 0 2px 0 0; }
+  .optional { border: 0; padding: 0; margin: 0; }
+  .optional legend { margin-bottom: 12px; color: var(--ink-3); font-weight: 600; }
   .err {
     margin-top: 6px;
     font-size: var(--fs-xs);
@@ -258,6 +296,10 @@ const ways = [
           email: fields.email.value.trim(),
           subject: fields.subject.value,
           message: fields.message.value.trim(),
+          company: (document.getElementById('company') as HTMLInputElement).value,
+          phone: (document.getElementById('phone') as HTMLInputElement).value,
+          budget: (document.getElementById('budget') as HTMLSelectElement).value,
+          timeline: (document.getElementById('timeline') as HTMLSelectElement).value,
         }),
       });
       const result = await res.json();

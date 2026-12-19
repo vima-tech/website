@@ -1,0 +1,112 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { personSchema } from '../lib/site';
+import { processFor, serviceTermsFor, servicesFor } from '../data/services';
+
+const { t } = Astro.locals;
+const services = servicesFor(t);
+const terms = serviceTermsFor(t);
+const steps = processFor(t);
+const schema = {
+  '@type': 'ProfessionalService',
+  name: '纬蚂科技（上海）有限公司',
+  alternateName: 'Vima Tech',
+  url: new URL('/services', Astro.site).href,
+  email: 'hi@mengkai.ren',
+  areaServed: t('中国', 'China'),
+  founder: personSchema(Astro.site!),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: t('服务与价格', 'Services and pricing'),
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.name, description: s.deliver },
+      description: `${s.period} · ${s.price}`,
+    })),
+  },
+};
+---
+
+<Layout title={t('服务与价格 · 任孟锴', 'Services and pricing · Mengkai Ren')}
+  description={t('纬蚂科技的三类合作：AI 提效小工具 1 万元起约 1 周，系统对接与二次开发 2 万元起约 2 周，医院专科模块按产品组合报价。先免费沟通 30 分钟。', 'Three ways to work with Vima Tech: small internal tools from ¥10,000 in about 1 week, integrations from ¥20,000 in about 2 weeks, and hospital specialty modules quoted by scope. Start with a free 30-minute call.')}
+  schema={schema}>
+  <section class="wrap services-page">
+    <header>
+      <h1 class="h1">{t('服务与价格', 'Services and pricing')}</h1>
+      <p class="lead">{t('下面是三类常见合作。价格是起步价，最终按需求拆成能验收的条目后报价。拿不准属于哪一类，先约 30 分钟聊聊。', 'These are the three most common ways to work together. Prices are starting points; the final quote follows a list of acceptance criteria. Not sure which fits? Book a 30-minute call.')}</p>
+    </header>
+
+    <ol class="service-list">
+      {services.map((s, i) => (
+        <li id={s.id} class:list={['service', { main: i === 0 }]}>
+          <div class="service-head">
+            <h2>{s.name}</h2>
+            <p class="price">{s.price}<span>{s.period}</span></p>
+          </div>
+          <dl>
+            <div><dt>{t('适合', 'Good fit')}</dt><dd>{s.fit}</dd></div>
+            <div><dt>{t('交付', 'You get')}</dt><dd>{s.deliver}</dd></div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+
+    <section class="terms split" aria-labelledby="terms-title">
+      <h2 class="h2" id="terms-title">{t('合作约定', 'Terms')}</h2>
+      <dl>
+        {terms.map(({ k, v }) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+    </section>
+
+    <section class="process" aria-labelledby="process-title">
+      <h2 class="h2" id="process-title">{t('合作怎么进行', 'How a project runs')}</h2>
+      <ol>
+        {steps.map((s, i) => (
+          <li><span class="num">{i + 1}</span><h3>{s.name}</h3><p>{s.text}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <ContactCta title={t('先约 30 分钟聊聊', 'Start with a 30-minute call')}
+      text={t('留言或发邮件到 hi@mengkai.ren，说说现在谁在做、怎么做、哪一步最费时间。工作日 24 小时内回复。', 'Leave a message or email hi@mengkai.ren. Tell me who does the work today and where time is lost. I reply within one working day.')} />
+  </section>
+</Layout>
+
+<style>
+  .services-page { padding-block: clamp(40px, 5vw, 72px) clamp(56px, 6vw, 96px); }
+  header .lead { max-width: 34em; margin-top: 16px; }
+  .service-list { margin-top: clamp(32px, 4vw, 56px); border-top: 2px solid var(--ink); }
+  .service { display: grid; gap: 14px 48px; padding-block: 28px; border-bottom: 1px solid var(--rule); }
+  .service h2 { font-size: clamp(20px, 2vw, 24px); font-weight: 700; line-height: 1.4; }
+  .service.main h2 { font-size: clamp(26px, 3vw, 34px); letter-spacing: -.02em; }
+  .price { margin-top: 6px; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .service.main .price { font-size: clamp(20px, 2.2vw, 26px); }
+  .price span { margin-left: 12px; font-size: 15px; font-weight: 500; color: var(--ink-3); }
+  .service dl { display: grid; gap: 10px; max-width: 46em; }
+  .service dl div, .terms dl div { display: grid; grid-template-columns: 4.5em 1fr; gap: 16px; }
+  .service dt, .terms dt { font-weight: 700; line-height: 1.8; }
+  .service dd, .terms dd { color: var(--ink-2); line-height: 1.8; }
+  .service.main dd { font-size: 17px; }
+  .terms, .process { margin-top: clamp(56px, 6vw, 88px); }
+  .split { display: grid; gap: 20px 48px; }
+  .terms dl div { padding-block: 12px; border-top: 1px solid var(--rule); }
+  .terms dl div:last-child { border-bottom: 1px solid var(--rule); }
+  .process ol { display: grid; margin-top: 24px; border-top: 1px solid var(--rule); }
+  .process li { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; padding-block: 18px; border-bottom: 1px solid var(--rule); }
+  .process .num { grid-row: 1 / 3; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 15px; }
+  .process h3 { font-size: 18px; font-weight: 700; line-height: 32px; }
+  .process p { margin-top: 4px; color: var(--ink-2); line-height: 1.8; }
+  :global(html[lang="en"]) .service dl div, :global(html[lang="en"]) .terms dl div { grid-template-columns: 6.5em 1fr; }
+  @media (min-width: 860px) {
+    /* 左栏放名称和价格，右栏放适合谁、交付什么；与“合作约定”共用同一条分栏线。 */
+    .service, .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .service { align-items: start; padding-block: 32px; }
+    .terms dl div:first-child { padding-top: 0; border-top: 0; }
+    .terms h2 { line-height: 1.2; }
+    .process ol { grid-template-columns: repeat(4, 1fr); gap: 32px; border-top: 0; }
+    .process li { grid-template-columns: 32px 1fr; align-content: start; padding: 20px 0 0; border-bottom: 0; border-top: 2px solid var(--ink); }
+    .process .num { grid-row: auto; }
+    .process p { grid-column: 1 / -1; margin-top: 10px; }
+  }
+</style>
