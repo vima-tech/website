@@ -34,15 +34,16 @@ const industries = t("医疗信息化 · 工业与新能源 · 产业互联网 �
 
 const stack = [
   { k: t("语言", "Languages"), v: 'Java · Rust · TypeScript · Python · SQL · Shell' },
-  { k: t("后端", "Backend"), v: 'Spring Boot · Spring Modulith · Flyway · axum · NestJS · Fastify · FastAPI · Django · Node.js' },
-  { k: t("前端", "Frontend"), v: 'Vue 3 · React 19 · React Router · SolidJS · Astro · Nuxt · Vite · Tailwind CSS · shadcn/ui · three.js' },
+  { k: t("后端", "Backend"), v: 'Spring Boot · Spring Modulith · MyBatis-Plus · Flyway · axum · NestJS · Fastify · FastAPI · Django · Node.js' },
+  { k: t("前端", "Frontend"), v: 'Vue 3 · Vue 2 · Pinia · React 19 · React Router · SolidJS · Astro · Nuxt · Vite · Tailwind CSS · shadcn/ui · Element UI' },
   { k: t("移动端", "Mobile"), v: t("微信小程序（原生、Taro）· 微信支付 · Capacitor 安卓 App · 移动 H5", "WeChat Mini Programs (native and Taro) · WeChat Pay · Capacitor Android apps · mobile web") },
   { k: t("桌面端", "Desktop"), v: t("Tauri 2 · Electron · GPUI，打包 Windows、macOS、Linux 安装包", "Tauri 2 · Electron · GPUI, packaged for Windows, macOS and Linux") },
   { k: t("数据", "Data"), v: t("PostgreSQL · SQLite · Redis · pgvector · Sanity 内容管理 · Celery、pg-boss 任务队列 · Python 数据整理", "PostgreSQL · SQLite · Redis · pgvector · Sanity CMS · Celery and pg-boss job queues · Python data preparation") },
-  { k: t("文档报表", "Documents"), v: t("Excel、Word、PDF、OFD 导入导出 · OCR 识别 · ECharts、Recharts 图表 · Leaflet 地图", "Excel, Word, PDF and OFD import and export · OCR · ECharts and Recharts · Leaflet maps") },
+  { k: t("文档报表", "Documents"), v: t("Excel、Word、PDF、OFD 导入导出 · OCR 识别 · 条码生成与标签、小票打印", "Excel, Word, PDF and OFD import and export · OCR · barcodes and label or receipt printing") },
+  { k: t("可视化", "Visuals"), v: t("ECharts、Recharts 图表 · Leaflet、OpenLayers 地图 · Cesium 三维地球 · Turf 空间分析 · three.js", "ECharts and Recharts · Leaflet and OpenLayers maps · Cesium 3D globe · Turf spatial analysis · three.js") },
   { k: t("测试", "Testing"), v: t("JUnit 5 · Vitest · Playwright 端到端与截图比对 · pytest · cargo test", "JUnit 5 · Vitest · Playwright end-to-end and screenshot tests · pytest · cargo test") },
-  { k: t("部署运维", "Operations"), v: t("Docker、Podman Compose · nginx、Caddy · systemd、pm2 · 阿里云 · Cloudflare Workers、Tunnel · Prometheus 监控 · 内网离线安装包 · x86_64、ARM64 与树莓派等边缘设备", "Docker and Podman Compose · nginx and Caddy · systemd and pm2 · Alibaba Cloud · Cloudflare Workers and Tunnel · Prometheus · offline installers for private networks · x86_64, ARM64 and edge devices such as Raspberry Pi") },
-  { k: 'AI', v: t("编码代理：Claude Code · Codex · Kimi CLI · opencode · agy CLI；模型接入：Claude Agent SDK · MCP · Anthropic API · OpenAI 兼容接口 · DeepSeek · 通义千问 · Kimi · Ollama 本地模型", "Coding agents: Claude Code · Codex · Kimi CLI · opencode · agy CLI. Models: Claude Agent SDK · MCP · Anthropic API · OpenAI-compatible APIs · DeepSeek · Qwen · Kimi · local models with Ollama") },
+  { k: t("部署运维", "Operations"), v: t("Docker、Podman Compose · nginx、Caddy · systemd、pm2 · 阿里云 · Vercel · Cloudflare Workers、Tunnel · Prometheus 监控 · 内网离线安装包 · x86_64、ARM64 与树莓派等边缘设备", "Docker and Podman Compose · nginx and Caddy · systemd and pm2 · Alibaba Cloud · Vercel · Cloudflare Workers and Tunnel · Prometheus · offline installers for private networks · x86_64, ARM64 and edge devices such as Raspberry Pi") },
+  { k: 'AI', v: t("编码代理：Claude Code · Codex · Kimi CLI · opencode · Antigravity CLI（agy）；模型接入：Claude Agent SDK · MCP · Anthropic API · OpenAI 兼容接口 · DeepSeek · 通义千问 · Kimi · Ollama 本地模型", "Coding agents: Claude Code · Codex · Kimi CLI · opencode · Antigravity CLI (agy). Models: Claude Agent SDK · MCP · Anthropic API · OpenAI-compatible APIs · DeepSeek · Qwen · Kimi · local models with Ollama") },
   { k: t("协作", "Workflow"), v: t("多个 AI 编码代理并行开发，需求文档 → 契约 → 验收的文档链，自研 AutoForge、Innate 管理代理与经验", "Several AI coding agents in parallel, a document chain from requirements and contracts to acceptance tests, and my own AutoForge and Innate for managing agents and what they learn") },
 ];
 ---
