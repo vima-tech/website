@@ -11,7 +11,9 @@
     "sanity-install": "cd sanity && npm install",
     "sanity-dev": "cd sanity && npm run dev",
     "sanity-build": "cd sanity && npm run build",
-    "build-cms": "scripts\\install-sanity.bat && scripts\\build-cms.bat"
+    "build-cms": "scripts\\install-sanity.bat && scripts\\build-cms.bat",
+    "deploy": "bash ./deploy.sh",
+    "deploy:win": "powershell -NoProfile -ExecutionPolicy Bypass -File ./deploy.ps1"
   },
   "dependencies": {
     "@astrojs/node": "^9.5.1",
