@@ -1,0 +1,97 @@
+name: CI & Deploy (main)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Build Check
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ci-check-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Astro project
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm run build
+
+  deploy:
+    name: Deploy to Production
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # 生产服务器内存 1.6G，串行排队部署，禁止并发构建且不中途打断正在进行的发布
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare SSH key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          if [ -z "${SSH_PRIVATE_KEY}" ]; then
+            echo "::error::未配置 GitHub Secret: SSH_PRIVATE_KEY。请在仓库 Settings -> Secrets and variables -> Actions 中新建 SSH_PRIVATE_KEY，填入服务器私钥内容。"
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${SSH_PRIVATE_KEY}" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Deploy via deploy.sh (with cross-border SSH retry)
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST || '8.141.107.241' }}
+          SERVER_USER: ${{ secrets.SERVER_USER || 'root' }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT || '22' }}
+        run: |
+          export SSH_KEY="$HOME/.ssh/deploy_key"
+          chmod +x ./deploy.sh
+          max_attempts=3
+          for attempt in $(seq 1 $max_attempts); do
+            echo "=== 部署尝试 ${attempt}/${max_attempts} ==="
+            if ./deploy.sh; then
+              exit 0
+            fi
+            if [ "$attempt" -lt "$max_attempts" ]; then
+              echo "连接或同步波动，5 秒后重试..."
+              sleep 5
+            fi
+          done
+          exit 1
+
+      - name: Verify public HTTPS endpoints
+        run: |
+          for path in / /services /projects /about /contact; do
+            code="$(curl -fsSL -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 2 "https://www.mengkai.ren${path}")"
+            echo "https://www.mengkai.ren${path} -> ${code}"
+            [ "${code}" = "200" ]
+          done
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

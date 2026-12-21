@@ -65,7 +65,7 @@ rsh="ssh ${ssh_opts[*]}"
 #       让 --delete 不会误删服务器上的运行时文件；public/cms 已随 git 跟踪会同步。
 log "同步源码到 ${SERVER_USER}@${SERVER_HOST}:${REMOTE_DIR}"
 rsync_flags=(-az --delete --human-readable
-  --exclude='.git' --exclude='node_modules' --exclude='dist'
+  --exclude='.git' --exclude='node_modules' --exclude='dist' --exclude='.astro'
   --exclude='.env' --exclude='.deploy-lock-hash' --exclude='.claude'
   --exclude='sanity/node_modules' --exclude='sanity/dist')
 [ "$DRY_RUN" = 1 ] && rsync_flags+=(--dry-run --itemize-changes)
