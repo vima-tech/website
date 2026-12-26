@@ -10,26 +10,25 @@ const policeNumber = '冀公网安备13010202004665号';
 const policeCode = '13010202004665';
 ---
 
-<footer class="site-footer">
+<footer class:list={["site-footer", { "home-footer": home }]}>
   <div class="wrap py-12 md:py-14">
-    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-end">
-      <div>
-        {home ? (
-          <>
+    <div class="footer-main grid gap-10 md:grid-cols-[1.4fr_1fr] md:items-end">
+      {home && (
+        <div class="invitation">
+          <div>
             <h2>{t("有想法，直接聊。", "Let’s talk about your project.")}</h2>
             <p class="footer-ask">{t("首次 30 分钟免费评估 · 工作日 24 小时内本人回复", "Free 30-minute consultation. I reply within one business day.")}</p>
-          </>
-        ) : <p class="footer-ask">{t("项目合作与技术交流，欢迎来信。", "Get in touch about a project or a technical question.")}</p>}
-        <a href="mailto:hi@mengkai.ren" class="footer-mail">hi@mengkai.ren</a>
-        {home && (
-          <>
-            <div class="footer-actions">
-              <a class="pill" href="/contact">{t("预约免费评估", "Book a free call")} <span class="arrow" aria-hidden="true">→</span></a>
-              <button type="button" hidden data-done={t('已复制', 'Copied')} data-manual={t('请手动复制', 'Copy manually')} aria-live="polite">{t('复制邮箱', 'Copy email')}</button>
-            </div>
-            <p class="footer-ask">{t("远程合作 · 京津冀可上门", "Remote or on site in Beijing, Tianjin and Hebei")}</p>
-          </>
-        )}
+          </div>
+          <a class="pill" href="/contact">{t("预约免费评估", "Book a free call")} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      )}
+      <div>
+        {!home && <p class="footer-ask">{t("项目合作与技术交流，欢迎来信。", "Get in touch about a project or a technical question.")}</p>}
+        <div class="footer-actions">
+          <a href="mailto:hi@mengkai.ren" class="footer-mail">hi@mengkai.ren</a>
+          {home && <button type="button" hidden data-done={t('已复制', 'Copied')} data-manual={t('请手动复制', 'Copy manually')} aria-live="polite">{t('复制邮箱', 'Copy email')}</button>}
+        </div>
+        {home && <p class="footer-ask">{t("远程合作 · 京津冀可上门", "Remote or on site in Beijing, Tianjin and Hebei")}</p>}
       </div>
       <nav aria-label={t("页脚导航", "Footer navigation")} class="flex flex-wrap gap-x-6 gap-y-2 md:justify-end">
         <a href="/services" class="footer-link">{t("服务", "Services")}</a>
@@ -79,14 +78,34 @@ const policeCode = '13010202004665';
 </script>
 
 <style>
-  h2 { font-size:clamp(26px,2.5vw,36px); font-weight:700; letter-spacing:-.03em; margin-bottom:8px; }
-  .footer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:14px; margin:20px 0 12px; }
-  .footer-actions .pill { background:white; color:#1a1a1a; }
-  .footer-actions button { color:white; border:1px solid #767676; border-radius:999px; padding:0 18px; min-height:46px; font-weight:600; font-size:15px; }
+  .home-footer .footer-main { row-gap:24px; align-items:start; }
+  .invitation { display:grid; justify-items:start; gap:20px; }
+  h2 { font-size:clamp(26px,2.5vw,36px); font-weight:700; letter-spacing:-.03em; line-height:1.3; }
+  .home-footer .footer-ask { margin-top:12px; }
+  .home-footer .footer-actions { display:flex; align-items:center; gap:clamp(12px,1.5vw,20px); }
+  .invitation .pill { background:white; color:#1a1a1a; }
+  .footer-actions button { color:white; border:1px solid #767676; border-radius:999px; padding:0 14px; min-height:42px; font-weight:600; font-size:14px; line-height:1.3; }
   .footer-actions button:hover { border-color:white; }
   .footer-actions button:focus-visible, .site-footer a:focus-visible { outline-color:var(--accent); }
-  .site-footer .footer-actions .pill:hover { background:var(--accent); text-decoration:none; }
-  h2 ~ .footer-mail { color:var(--accent); }
+  .site-footer .pill:hover { background:var(--accent); text-decoration:none; }
+  .home-footer .footer-mail { color:var(--accent); margin-top:0; font-size:clamp(23px,6.8vw,36px); overflow-wrap:normal; }
+  .home-footer nav { justify-content:start; align-items:center; }
+  @media (min-width:768px) {
+    .home-footer .footer-main { grid-template-columns:1.12fr 1fr; column-gap:clamp(36px,5vw,72px); }
+    .invitation { grid-row:span 2; grid-template-rows:subgrid; align-self:stretch; row-gap:inherit; align-items:center; }
+    .home-footer .footer-mail { font-size:clamp(26px,3vw,38px); }
+    .home-footer nav { min-height:46px; align-self:center; column-gap:clamp(14px,2vw,32px); }
+    .home-footer .num { margin-right:auto; }
+  }
+  @media (max-width:1023px) {
+    .home-footer nav:lang(en) { display:grid; grid-template-columns:repeat(3,1fr); }
+    .footer-actions button { padding-inline:10px; }
+  }
+  @media (max-width:767px) {
+    .invitation { padding-bottom:24px; border-bottom:1px solid #454745; }
+    .home-footer nav { display:grid; grid-template-columns:repeat(3,1fr); }
+    .home-footer .footer-base { margin-top:24px; flex-direction:column; align-items:start; }
+  }
   .site-footer { background:#1a1a1a; color:#fff; }
   .footer-ask,.footer-base { color:#c1c5c2; font-size:14px; }
   .footer-mail { display:inline-block; margin-top:8px; font-size:clamp(22px,3.1vw,44px); font-weight:700; line-height:1.25; letter-spacing:-.035em; overflow-wrap:anywhere; }
