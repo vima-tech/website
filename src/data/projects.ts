@@ -374,6 +374,7 @@ function catalog(t: ReturnType<typeof translator>) {
           name: t("武鑫健康官网与运营后台", "Wuxin Health · Website and operations"),
           status: '已上线',
           summary: t("通过运营后台维护中英文官网的产品资料和新闻，跟进合作咨询。配套小程序见院外营养管理项目 NutriCare。", "Staff manage a bilingual catalog, news and partnership inquiries. NutriCare is the companion mini program for nutrition after discharge."),
+          href: 'https://wuxinjk.com/',
         },
         {
           name: t("usesoon 海外站", "usesoon · International website"),
